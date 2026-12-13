@@ -46,10 +46,16 @@ replaced by cloud storage without touching anything else. **Dependency
 injection**: every service is registered by its interface, which is also what
 lets the tests put an in-memory storage in place of the real one.
 
-## What stage 1 contains
+## What is built so far
+
+Stage 1 (concept, research, database, foundation) and part of stage 2
+(registration, profiles, the working demo) are done; see
+[the stage 2 report](docs/etap-2.md) for the full list and what remains.
 
 - Identity with the three roles (Viewer, Creator, Admin), a secure
   authentication cookie and CSRF protection on every POST
+- registration that asks for a display name and assigns the roles, and profile
+  editing with a picture
 - the whole database: eighteen tables, the `InitialCreate` migration, the
   seeded roles, categories and demo accounts, and `docs/database/schema.sql`
   as the readable reference
@@ -57,7 +63,7 @@ lets the tests put an in-memory storage in place of the real one.
   length checks, likes, follows, saved videos, notifications and statistics
 - the pages: feed, personal feed, player, upload, search, profile, saved
   videos, notifications, administrator dashboard, and custom 403/404/500 pages
-- 87 unit tests, over 90% line coverage of the business layer, and a GitHub
+- 105 unit tests, 89% line coverage of the business layer, and a GitHub
   Actions workflow that builds, tests and fails if coverage drops under 65%
 
 Comments, the report queue and the moderation screens belong to the later
