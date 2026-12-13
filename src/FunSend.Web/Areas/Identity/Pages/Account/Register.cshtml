@@ -1,0 +1,54 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<h1>Register</h1>
+<p class="muted">
+    One account is enough to watch, upload and follow other authors.
+</p>
+
+<form class="form-card" method="post">
+    <div asp-validation-summary="All" class="validation-summary-errors"></div>
+
+    <div class="field">
+        <label asp-for="Input.DisplayName"></label>
+        <input asp-for="Input.DisplayName" autocomplete="nickname" />
+        <span class="field-hint">This is the name shown next to your videos.</span>
+        <span asp-validation-for="Input.DisplayName" class="text-danger"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="Input.Email"></label>
+        <input asp-for="Input.Email" autocomplete="username" />
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="Input.Password"></label>
+        <input asp-for="Input.Password" autocomplete="new-password" />
+        <span class="field-hint">
+            At least 8 characters, with an upper-case letter, a lower-case letter
+            and a digit.
+        </span>
+        <span asp-validation-for="Input.Password" class="text-danger"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="Input.ConfirmPassword"></label>
+        <input asp-for="Input.ConfirmPassword" autocomplete="new-password" />
+        <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+    </div>
+
+    <button class="button" type="submit">Register</button>
+</form>
+
+<p class="muted">
+    Already have an account?
+    <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Model.ReturnUrl">Sign in</a>.
+</p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
