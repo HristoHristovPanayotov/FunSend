@@ -1,3 +1,16 @@
-<script src="~/lib/jquery/jquery.min.js"></script>
-<script src="~/lib/jquery-validation/jquery.validate.min.js"></script>
-<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+@*
+    Client-side validation. The scripts come from a CDN rather than from
+    wwwroot/lib, because nothing in this project vendors them and a missing
+    file here fails silently: the form still posts and the server still
+    validates, so a broken path would not be noticed until somebody checked
+    why no message appears before submitting.
+*@
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+        integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"
+        integrity="sha512-UQ0WdQ2f1+zuS5ckwP+ESzjvDZopWCqExcpNrQnhz9lLWdDqezAUx+E5oZkoNlPxuOhPHRmAfo4bzN8CnkmpIg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"
+        integrity="sha512-xq2cZuKqoRPLigzBrPssaBzqfqIqkmiuLOPbUYIn+gzD/6NFlTxOqPMjTiondTmyLZ0Qf3bbcWqtoHS1rHFmBg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
