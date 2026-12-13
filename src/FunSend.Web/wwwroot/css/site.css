@@ -239,6 +239,17 @@ button[type="submit"]:not(.link-button) {
     border: 1px solid var(--error);
 }
 
+label.checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+}
+
+label.checkbox input {
+    width: auto;
+}
+
 /* --- Video grid --------------------------------------------------------- */
 
 .video-grid {

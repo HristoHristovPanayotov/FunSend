@@ -15,8 +15,12 @@ Bulgarian, as the diploma requires:
   results, scope of stage 1
 - [Глава 1. Проучвателна част](docs/02-prouchvatelna-chast.md) — the research
   into TikTok, YouTube Shorts and Instagram Reels, and what follows from it
+- [Глава 2. Проектиране](docs/03-proektirane.md) — technology choices, the
+  layered architecture, design patterns, security and the UI design
 - [Проект на базата данни](docs/database/README.md) — ER diagram and the
   design decisions, with [schema.sql](docs/database/schema.sql) beside it
+- [Отчет за Етап 2](docs/etap-2.md) — what is implemented, what remains, and
+  how to demonstrate the main flow
 
 The rest of this file describes the code: how it is built and how to run it.
 

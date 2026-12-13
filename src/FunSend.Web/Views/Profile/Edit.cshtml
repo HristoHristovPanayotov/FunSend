@@ -1,0 +1,58 @@
+@model ProfileEditViewModel
+@{
+    ViewData["Title"] = "Edit your profile";
+}
+
+<h1>Edit your profile</h1>
+
+<form class="form-card" asp-controller="Profile" asp-action="Edit" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="All" class="validation-summary-errors"></div>
+
+    <div class="field">
+        <label asp-for="DisplayName"></label>
+        <input asp-for="DisplayName" />
+        <span class="field-hint">This is the name shown next to your videos.</span>
+        <span asp-validation-for="DisplayName" class="text-danger"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="Bio"></label>
+        <textarea asp-for="Bio"></textarea>
+        <span asp-validation-for="Bio" class="text-danger"></span>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.CurrentAvatarFileName))
+    {
+        <div class="field">
+            <label>Current picture</label>
+            <img class="avatar" src="~/uploads/avatars/@Model.CurrentAvatarFileName" alt="" />
+        </div>
+    }
+
+    <div class="field">
+        <label asp-for="Avatar"></label>
+        <input asp-for="Avatar" type="file" accept="image/jpeg,image/png,image/webp" />
+        <span class="field-hint">
+            Up to @Model.MaxAvatarMegabytes.ToString("0.#") MB.
+            Allowed formats: @Model.AllowedAvatarExtensions.
+        </span>
+        <span asp-validation-for="Avatar" class="text-danger"></span>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.CurrentAvatarFileName))
+    {
+        <div class="field">
+            <label class="checkbox">
+                <input asp-for="RemoveAvatar" type="checkbox" />
+                Remove the current picture
+            </label>
+        </div>
+    }
+
+    <button class="button" type="submit">Save</button>
+    <a class="button secondary" asp-controller="Profile" asp-action="Index" asp-route-id="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

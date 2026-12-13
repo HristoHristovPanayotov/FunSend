@@ -1,30 +1,41 @@
 using FunSend.Data.Constants;
 using FunSend.Data.Entities;
 using FunSend.Services.Common;
+using FunSend.Services.Profiles;
 using FunSend.Services.Social;
 using FunSend.Services.Videos;
 using FunSend.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace FunSend.Web.Controllers;
 
-/// <summary>An author page with the profile header, their videos and the follow button.</summary>
+/// <summary>
+/// An author page with the profile header, their videos and the follow button,
+/// plus the form on which a user edits their own profile.
+/// </summary>
 public class ProfileController : Controller
 {
     private readonly ISocialService _social;
     private readonly IVideoService _videos;
+    private readonly IProfileService _profiles;
     private readonly UserManager<ApplicationUser> _users;
+    private readonly AvatarUploadLimits _avatarLimits;
 
     public ProfileController(
         ISocialService social,
         IVideoService videos,
-        UserManager<ApplicationUser> users)
+        IProfileService profiles,
+        UserManager<ApplicationUser> users,
+        IOptions<AvatarUploadLimits> avatarLimits)
     {
         _social = social;
         _videos = videos;
+        _profiles = profiles;
         _users = users;
+        _avatarLimits = avatarLimits.Value;
     }
 
     public async Task<IActionResult> Index(
@@ -63,6 +74,93 @@ public class ProfileController : Controller
         });
     }
 
+    /// <summary>
+    /// The edit form. There is no id parameter on purpose: a user edits the
+    /// profile they are signed in as, and nothing else.
+    /// </summary>
+    [Authorize]
+    public async Task<IActionResult> Edit(CancellationToken cancellationToken = default)
+    {
+        var result = await _profiles.GetForEditAsync(_users.GetUserId(User)!, cancellationToken);
+
+        if (!result.Succeeded || result.Value is null)
+        {
+            return NotFound();
+        }
+
+        return View(Describe(new ProfileEditViewModel
+        {
+            DisplayName = result.Value.DisplayName,
+            Bio = result.Value.Bio,
+            CurrentAvatarFileName = result.Value.AvatarFileName
+        }));
+    }
+
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> Edit(
+        ProfileEditViewModel model,
+        CancellationToken cancellationToken = default)
+    {
+        var userId = _users.GetUserId(User)!;
+
+        if (!ModelState.IsValid)
+        {
+            return View(Describe(model));
+        }
+
+        AvatarUpload? avatar = null;
+        Stream? avatarContent = null;
+
+        try
+        {
+            if (model.Avatar is not null)
+            {
+                avatarContent = model.Avatar.OpenReadStream();
+
+                avatar = new AvatarUpload(
+                    model.Avatar.FileName,
+                    model.Avatar.ContentType,
+                    model.Avatar.Length,
+                    avatarContent);
+            }
+
+            var result = await _profiles.UpdateAsync(new ProfileUpdateRequest
+            {
+                UserId = userId,
+                DisplayName = model.DisplayName,
+                Bio = model.Bio,
+                Avatar = avatar,
+                RemoveAvatar = model.RemoveAvatar
+            }, cancellationToken);
+
+            if (!result.Succeeded)
+            {
+                if (result.ErrorKind == ServiceErrorKind.Forbidden)
+                {
+                    return Forbid();
+                }
+
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error);
+                }
+
+                return View(Describe(model));
+            }
+        }
+        finally
+        {
+            if (avatarContent is not null)
+            {
+                await avatarContent.DisposeAsync();
+            }
+        }
+
+        TempData["Success"] = "Your profile was saved.";
+        return RedirectToAction(nameof(Index), new { id = userId });
+    }
+
     [HttpPost]
     [Authorize]
     public async Task<IActionResult> Follow(string id, CancellationToken cancellationToken = default)
@@ -89,5 +187,14 @@ public class ProfileController : Controller
         }
 
         return RedirectToAction(nameof(Index), new { id });
+    }
+
+    /// <summary>Adds the configured limits, which the form shows as hints.</summary>
+    private ProfileEditViewModel Describe(ProfileEditViewModel model)
+    {
+        model.MaxAvatarMegabytes = _avatarLimits.MaxFileSizeMegabytes;
+        model.AllowedAvatarExtensions = string.Join(", ", _avatarLimits.AllowedExtensions);
+
+        return model;
     }
 }
