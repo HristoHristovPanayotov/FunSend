@@ -2,6 +2,7 @@ using FunSend.Data;
 using FunSend.Data.Entities;
 using FunSend.Data.Seeding;
 using FunSend.Services.Notifications;
+using FunSend.Services.Profiles;
 using FunSend.Services.Social;
 using FunSend.Services.Statistics;
 using FunSend.Services.Storage;
@@ -91,8 +92,14 @@ public static class ServiceCollectionExtensions
         services.Configure<SeedOptions>(
             configuration.GetSection(SeedOptions.SectionName));
 
+        services.Configure<AvatarUploadLimits>(
+            configuration.GetSection(AvatarUploadLimits.SectionName));
+
         services.Configure<LocalVideoStorageOptions>(
             configuration.GetSection(LocalVideoStorageOptions.SectionName));
+
+        services.Configure<LocalAvatarStorageOptions>(
+            configuration.GetSection(LocalAvatarStorageOptions.SectionName));
 
         // A relative storage path is meant relative to the application, not to
         // whatever folder the process happens to be started from.
@@ -104,12 +111,22 @@ public static class ServiceCollectionExtensions
             }
         });
 
+        services.PostConfigure<LocalAvatarStorageOptions>(options =>
+        {
+            if (!Path.IsPathRooted(options.RootPath))
+            {
+                options.RootPath = Path.Combine(contentRootPath, options.RootPath);
+            }
+        });
+
         services.AddScoped<IVideoStorage, LocalVideoStorage>();
+        services.AddScoped<IAvatarStorage, LocalAvatarStorage>();
         services.AddScoped<IVideoUploadValidator, VideoUploadValidator>();
         services.AddScoped<IVideoService, VideoService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<ISocialService, SocialService>();
         services.AddScoped<IStatisticsService, StatisticsService>();
+        services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<DatabaseSeeder>();
 
         return services;

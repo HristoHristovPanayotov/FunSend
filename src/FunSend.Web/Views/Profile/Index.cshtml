@@ -37,6 +37,11 @@
     </div>
 
     <div>
+        @if (profile.IsOwnProfile)
+        {
+            <a class="button secondary small" asp-controller="Profile" asp-action="Edit">Edit profile</a>
+        }
+
         @if (Model.ViewerIsSignedIn && !profile.IsOwnProfile)
         {
             <form asp-controller="Profile" asp-action="Follow" asp-route-id="@profile.UserId" method="post">
