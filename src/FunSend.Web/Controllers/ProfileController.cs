@@ -106,7 +106,7 @@ public class ProfileController : Controller
 
         if (!ModelState.IsValid)
         {
-            return View(Describe(model));
+            return View(await DescribeAsync(model, userId, cancellationToken));
         }
 
         AvatarUpload? avatar = null;
@@ -146,7 +146,7 @@ public class ProfileController : Controller
                     ModelState.AddModelError(string.Empty, error);
                 }
 
-                return View(Describe(model));
+                return View(await DescribeAsync(model, userId, cancellationToken));
             }
         }
         finally
@@ -196,5 +196,21 @@ public class ProfileController : Controller
         model.AllowedAvatarExtensions = string.Join(", ", _avatarLimits.AllowedExtensions);
 
         return model;
+    }
+
+    /// <summary>
+    /// The same, plus the stored picture. The form does not post the current
+    /// file name, so redisplaying the page after a validation error would
+    /// otherwise lose the picture and the checkbox that removes it.
+    /// </summary>
+    private async Task<ProfileEditViewModel> DescribeAsync(
+        ProfileEditViewModel model,
+        string userId,
+        CancellationToken cancellationToken)
+    {
+        var stored = await _profiles.GetForEditAsync(userId, cancellationToken);
+        model.CurrentAvatarFileName = stored.Value?.AvatarFileName;
+
+        return Describe(model);
     }
 }
