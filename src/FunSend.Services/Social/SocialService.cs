@@ -192,7 +192,12 @@ public class SocialService : ISocialService
                 VideoCount = u.Videos.Count(v => v.Status == VideoStatus.Published),
                 FollowerCount = _db.Follows.Count(f => f.FollowingId == u.Id),
                 FollowingCount = _db.Follows.Count(f => f.FollowerId == u.Id),
-                TotalLikes = u.Videos.Sum(v => v.Likes.Count),
+
+                // Counted straight off Likes rather than as Sum(v => v.Likes.Count):
+                // that nests an aggregate inside a subquery, which SQL Server
+                // refuses outright. The in-memory provider accepts it, so only
+                // running against SQL Server shows the difference.
+                TotalLikes = _db.Likes.Count(l => l.Video!.UserId == u.Id),
                 ViewerFollows = viewerId != null && _db.Follows.Any(f =>
                     f.FollowerId == viewerId && f.FollowingId == u.Id),
                 IsOwnProfile = viewerId != null && viewerId == u.Id

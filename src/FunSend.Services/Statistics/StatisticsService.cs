@@ -61,12 +61,15 @@ public class StatisticsService : IStatisticsService
             .OrderByDescending(u => u.Videos.Count)
             .ThenBy(u => u.DisplayName)
             .Take(Math.Clamp(count, 1, 50))
+            // Views and likes are counted off their own tables, not as
+            // Sum(v => v.Views.Count): SQL Server refuses an aggregate over a
+            // subquery, and the in-memory provider used in the tests does not.
             .Select(u => new CreatorActivity(
                 u.Id,
                 u.DisplayName,
                 u.Videos.Count,
-                u.Videos.Sum(v => v.Views.Count),
-                u.Videos.Sum(v => v.Likes.Count)))
+                _db.VideoViews.Count(v => v.Video!.UserId == u.Id),
+                _db.Likes.Count(l => l.Video!.UserId == u.Id)))
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<DailyViewCount>> GetViewsPerDayAsync(
@@ -114,8 +117,8 @@ public class StatisticsService : IStatisticsService
                 u.Id,
                 u.DisplayName,
                 u.Videos.Count,
-                u.Videos.Sum(v => v.Views.Count),
-                u.Videos.Sum(v => v.Likes.Count)))
+                _db.VideoViews.Count(v => v.Video!.UserId == u.Id),
+                _db.Likes.Count(l => l.Video!.UserId == u.Id)))
             .FirstOrDefaultAsync(cancellationToken);
 
         return activity is null
