@@ -6,7 +6,15 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-    <InvariantGlobalization>true</InvariantGlobalization>
+
+    <!--
+      Globalization-invariant mode must stay off. Microsoft.Data.SqlClient asks
+      for the en-us culture while opening a connection, and in invariant mode
+      that throws CultureNotFoundException, so the application cannot reach the
+      database at all. Nothing catches this in a build or a unit test, because
+      neither opens a SQL Server connection.
+    -->
+    <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
 
 </Project>
