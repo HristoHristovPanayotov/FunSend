@@ -43,9 +43,11 @@ public class AvatarUploadLimits
 
     public long MaxFileSizeBytes { get; set; } = 2L * 1024 * 1024;
 
-    public List<string> AllowedExtensions { get; set; } = [".jpg", ".jpeg", ".png", ".webp"];
+    // Configuration adds to these defaults rather than replacing them, so
+    // AddFunSendServices de-duplicates them after binding.
+    public string[] AllowedExtensions { get; set; } = [".jpg", ".jpeg", ".png", ".webp"];
 
-    public List<string> AllowedContentTypes { get; set; } =
+    public string[] AllowedContentTypes { get; set; } =
     [
         "image/jpeg",
         "image/png",

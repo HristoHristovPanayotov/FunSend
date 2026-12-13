@@ -119,6 +119,22 @@ public static class ServiceCollectionExtensions
             }
         });
 
+        // The configuration binder adds to a collection that already has a
+        // value instead of replacing it, so a format listed both in the code
+        // defaults and in appsettings arrives twice and the hint under the
+        // upload field prints it twice.
+        services.PostConfigure<VideoUploadLimits>(options =>
+        {
+            options.AllowedExtensions = Distinct(options.AllowedExtensions);
+            options.AllowedContentTypes = Distinct(options.AllowedContentTypes);
+        });
+
+        services.PostConfigure<AvatarUploadLimits>(options =>
+        {
+            options.AllowedExtensions = Distinct(options.AllowedExtensions);
+            options.AllowedContentTypes = Distinct(options.AllowedContentTypes);
+        });
+
         services.AddScoped<IVideoStorage, LocalVideoStorage>();
         services.AddScoped<IAvatarStorage, LocalAvatarStorage>();
         services.AddScoped<IVideoUploadValidator, VideoUploadValidator>();
@@ -131,4 +147,7 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
+
+    private static string[] Distinct(string[] values)
+        => [.. values.Distinct(StringComparer.OrdinalIgnoreCase)];
 }

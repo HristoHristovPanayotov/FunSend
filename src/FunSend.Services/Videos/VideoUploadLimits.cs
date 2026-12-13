@@ -14,9 +14,13 @@ public class VideoUploadLimits
 
     public int MaxDurationSeconds { get; set; } = 180;
 
-    public List<string> AllowedExtensions { get; set; } = [".mp4", ".webm", ".mov"];
+    // The configuration binder ADDS to these defaults rather than replacing
+    // them, for an array just as for a list, so a value repeated in
+    // appsettings would appear twice. AddFunSendServices de-duplicates them
+    // after binding.
+    public string[] AllowedExtensions { get; set; } = [".mp4", ".webm", ".mov"];
 
-    public List<string> AllowedContentTypes { get; set; } =
+    public string[] AllowedContentTypes { get; set; } =
     [
         "video/mp4",
         "video/webm",
