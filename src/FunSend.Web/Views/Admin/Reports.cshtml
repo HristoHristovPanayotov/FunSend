@@ -1,0 +1,127 @@
+@model ReportQueueViewModel
+@{
+    ViewData["Title"] = "Reports";
+    var reports = Model.Reports;
+}
+
+<h1>Reports</h1>
+
+<div class="player-actions">
+    <a class="button @(Model.Status == ReportStatus.Pending ? "" : "secondary") small"
+       asp-action="Reports" asp-route-status="@ReportStatus.Pending">
+        Waiting (@Model.Counts.Pending)
+    </a>
+    <a class="button @(Model.Status == ReportStatus.Accepted ? "" : "secondary") small"
+       asp-action="Reports" asp-route-status="@ReportStatus.Accepted">
+        Accepted (@Model.Counts.Accepted)
+    </a>
+    <a class="button @(Model.Status == ReportStatus.Rejected ? "" : "secondary") small"
+       asp-action="Reports" asp-route-status="@ReportStatus.Rejected">
+        Rejected (@Model.Counts.Rejected)
+    </a>
+    <a class="button @(Model.Status is null ? "" : "secondary") small" asp-action="Reports">All</a>
+</div>
+
+@if (reports.Items.Count == 0)
+{
+    <p class="muted">
+        @(Model.Status == ReportStatus.Pending
+            ? "Nothing is waiting. The queue is empty."
+            : "No reports in this state.")
+    </p>
+}
+else
+{
+    <ul class="report-list">
+        @foreach (var report in reports.Items)
+        {
+            <li class="report-card">
+                <div class="report-head">
+                    <span class="pill">@(report.IsAboutVideo ? "video" : "comment")</span>
+                    <span class="pill">@report.Status</span>
+                    <span class="muted">@report.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+
+                    @if (report.TargetAlreadyRemoved)
+                    {
+                        <span class="pill">already down</span>
+                    }
+                </div>
+
+                <p class="report-reason">@report.Reason</p>
+
+                <div class="video-meta">
+                    <span>
+                        reported by
+                        <a asp-controller="Profile" asp-action="Index" asp-route-id="@report.ReporterId">
+                            @report.ReporterDisplayName
+                        </a>
+                    </span>
+                    <span>
+                        author
+                        <a asp-controller="Profile" asp-action="Index" asp-route-id="@report.TargetAuthorId">
+                            @report.TargetAuthorDisplayName
+                        </a>
+                    </span>
+
+                    @if (report.IsAboutVideo)
+                    {
+                        <a asp-controller="Videos" asp-action="Details" asp-route-id="@report.VideoId">
+                            @(report.VideoTitle ?? "Open the video")
+                        </a>
+                    }
+                    else if (report.CommentVideoId is int commentVideoId)
+                    {
+                        <a asp-controller="Videos" asp-action="Details" asp-route-id="@commentVideoId">
+                            Open the video it is under
+                        </a>
+                    }
+
+                    @if (report.ResolvedAt is DateTime resolved)
+                    {
+                        <span>decided @resolved.ToString("dd.MM.yyyy HH:mm")</span>
+                    }
+                </div>
+
+                @if (!report.IsAboutVideo && report.CommentText is not null)
+                {
+                    <blockquote class="reported-comment">@report.CommentText</blockquote>
+                }
+
+                @if (report.Status == ReportStatus.Pending)
+                {
+                    <div class="player-actions">
+                        <form asp-action="AcceptReport" asp-route-id="@report.Id"
+                              asp-route-status="@Model.Status" method="post"
+                              onsubmit="return confirm('Accept the report and take the content down?');">
+                            <button class="button small" type="submit">Accept and take down</button>
+                        </form>
+
+                        <form asp-action="RejectReport" asp-route-id="@report.Id"
+                              asp-route-status="@Model.Status" method="post">
+                            <button class="button secondary small" type="submit">Reject</button>
+                        </form>
+                    </div>
+                }
+            </li>
+        }
+    </ul>
+
+    @if (reports.TotalPages > 1)
+    {
+        <nav class="pager" aria-label="Report pages">
+            @if (reports.HasPrevious)
+            {
+                <a class="button secondary small" asp-action="Reports"
+                   asp-route-status="@Model.Status" asp-route-page="@(reports.Page - 1)">Previous</a>
+            }
+
+            <span class="muted">Page @reports.Page of @reports.TotalPages</span>
+
+            @if (reports.HasNext)
+            {
+                <a class="button secondary small" asp-action="Reports"
+                   asp-route-status="@Model.Status" asp-route-page="@(reports.Page + 1)">Next</a>
+            }
+        </nav>
+    }
+}

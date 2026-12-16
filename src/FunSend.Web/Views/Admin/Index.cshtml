@@ -34,7 +34,9 @@
     </div>
     <div class="stat-card">
         <span class="value">@stats.PendingReportCount</span>
-        <span class="label">reports waiting</span>
+        <span class="label">
+            <a asp-action="Reports">reports waiting</a>
+        </span>
     </div>
 </section>
 
@@ -146,7 +148,6 @@ else
     </div>
 }
 
-<p class="muted">
-    The report queue and the comment moderation screens arrive in the stage due
-    26.03.2027; the counters above already read the Reports table.
+<p>
+    <a class="button secondary" asp-action="Reports">Open the report queue</a>
 </p>

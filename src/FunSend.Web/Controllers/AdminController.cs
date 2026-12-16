@@ -1,5 +1,8 @@
 using FunSend.Data.Constants;
 using FunSend.Data.Entities;
+using FunSend.Data.Enums;
+using FunSend.Services.Common;
+using FunSend.Services.Reports;
 using FunSend.Services.Statistics;
 using FunSend.Services.Videos;
 using FunSend.Web.Models;
@@ -17,17 +20,23 @@ namespace FunSend.Web.Controllers;
 [Authorize(Roles = RoleNames.Admin)]
 public class AdminController : Controller
 {
+    /// <summary>Reports shown on one page of the queue.</summary>
+    public const int ReportsPerPage = 20;
+
     private readonly IStatisticsService _statistics;
     private readonly IVideoService _videos;
+    private readonly IReportService _reports;
     private readonly UserManager<ApplicationUser> _users;
 
     public AdminController(
         IStatisticsService statistics,
         IVideoService videos,
+        IReportService reports,
         UserManager<ApplicationUser> users)
     {
         _statistics = statistics;
         _videos = videos;
+        _reports = reports;
         _users = users;
     }
 
@@ -39,6 +48,65 @@ public class AdminController : Controller
             MostActiveCreators = await _statistics.GetMostActiveCreatorsAsync(10, cancellationToken),
             ViewsPerDay = await _statistics.GetViewsPerDayAsync(14, cancellationToken)
         });
+
+    /// <summary>
+    /// The moderation queue. Pending first by default, since that is the only
+    /// state with anything to do; the other two are the record of what was
+    /// decided.
+    /// </summary>
+    public async Task<IActionResult> Reports(
+        ReportStatus? status = ReportStatus.Pending,
+        int page = 1,
+        CancellationToken cancellationToken = default)
+        => View(new ReportQueueViewModel
+        {
+            Reports = await _reports.GetQueueAsync(
+                status,
+                new PageRequest(page, ReportsPerPage),
+                cancellationToken),
+            Counts = await _reports.GetCountsAsync(cancellationToken),
+            Status = status
+        });
+
+    [HttpPost]
+    public async Task<IActionResult> AcceptReport(
+        int id,
+        ReportStatus? status,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _reports.AcceptAsync(id, _users.GetUserId(User)!, cancellationToken);
+
+        if (result.ErrorKind == ServiceErrorKind.NotFound)
+        {
+            return NotFound();
+        }
+
+        TempData[result.Succeeded ? "Success" : "Error"] = result.Succeeded
+            ? "The report was accepted and the content taken down."
+            : result.FirstError;
+
+        return RedirectToAction(nameof(Reports), new { status });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> RejectReport(
+        int id,
+        ReportStatus? status,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _reports.RejectAsync(id, _users.GetUserId(User)!, cancellationToken);
+
+        if (result.ErrorKind == ServiceErrorKind.NotFound)
+        {
+            return NotFound();
+        }
+
+        TempData[result.Succeeded ? "Success" : "Error"] = result.Succeeded
+            ? "The report was rejected and the content left as it is."
+            : result.FirstError;
+
+        return RedirectToAction(nameof(Reports), new { status });
+    }
 
     /// <summary>Takes a video down without deleting it, and tells its author why.</summary>
     [HttpPost]
