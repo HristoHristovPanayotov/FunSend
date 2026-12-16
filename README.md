@@ -63,8 +63,11 @@ Stage 1 (concept, research, database, foundation) and part of stage 2
   length checks, likes, follows, saved videos, notifications and statistics
 - the pages: feed, personal feed, player, upload, search, profile, saved
   videos, notifications, administrator dashboard, and custom 403/404/500 pages
-- 105 unit tests, 89% line coverage of the business layer, and a GitHub
-  Actions workflow that builds, tests and fails if coverage drops under 65%
+- 105 unit tests, 89% line coverage of the business layer, plus 51 integration
+  tests against a real SQL Server for the constraints and query translation the
+  in-memory provider cannot check
+- a GitHub Actions workflow that builds, runs both suites against a SQL Server
+  service container, and fails if coverage drops under 65%
 
 Comments, the report queue and the moderation screens belong to the later
 stages of the plan.
@@ -118,6 +121,12 @@ With a coverage report, as CI runs it:
 ```bash
 dotnet test FunSend.sln --collect:"XPlat Code Coverage" --settings tests/FunSend.Tests/coverlet.runsettings
 ```
+
+The integration tests need a SQL Server; they use LocalDB by default, or the
+connection string in `FUNSEND_TEST_CONNECTION`. They create their own database,
+migrate it and drop it again. Without a reachable server they are skipped, so
+`dotnet test` stays green on a machine that has none — except in CI, where
+`FUNSEND_TEST_REQUIRE_SQLSERVER` turns that skip into a failure.
 
 ## Database changes
 
