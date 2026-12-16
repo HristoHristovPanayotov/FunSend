@@ -56,7 +56,8 @@ Stage 1 (concept, research, database, foundation) and part of stage 2
   authentication cookie and CSRF protection on every POST
 - registration that asks for a display name and assigns the roles, and profile
   editing with a picture that is checked to be one
-- comments with their own moderation, and an author's figures on their profile
+- comments with their own moderation, abuse reports with a moderation queue,
+  and an author's figures on their profile
 - the whole database: eighteen tables, the `InitialCreate` migration, the
   seeded roles, categories and demo accounts, and `docs/database/schema.sql`
   as the readable reference
@@ -64,14 +65,14 @@ Stage 1 (concept, research, database, foundation) and part of stage 2
   length checks, likes, follows, saved videos, notifications and statistics
 - the pages: feed, personal feed, player, upload, search, profile, saved
   videos, notifications, administrator dashboard, and custom 403/404/500 pages
-- 143 unit tests, 90.6% line coverage of the business layer, plus 51
+- 166 unit tests, 90.8% line coverage of the business layer, plus 59
   integration tests against a real SQL Server for the constraints and query
   translation the in-memory provider cannot check
 - a GitHub Actions workflow that builds, runs both suites against a SQL Server
   service container, and fails if coverage drops under 65%
 
-Comments, the report queue and the moderation screens belong to the later
-stages of the plan.
+Everything the plan schedules up to 26.03.2027 is now built; what remains is
+publishing to a public URL and the full testing pass.
 
 ## Running it
 
