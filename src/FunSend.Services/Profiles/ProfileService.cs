@@ -107,7 +107,21 @@ public class ProfileService : IProfileService
             }
 
             var extension = Path.GetExtension(request.Avatar.FileName).ToLowerInvariant();
-            newAvatar = await _avatars.SaveAsync(request.Avatar.Content, extension, cancellationToken);
+
+            // The name and the content type come from whoever is uploading, so
+            // the only thing that says what the file is, is the file.
+            var content = await BufferAsync(request.Avatar.Content, cancellationToken);
+            var header = new byte[ImageSignature.HeaderLength];
+            var read = await content.ReadAsync(header, cancellationToken);
+            content.Position = 0;
+
+            if (!ImageSignature.Matches(header.AsSpan(0, read), extension))
+            {
+                return ServiceResult.Invalid(
+                    "This file is not an image of the format its name claims.");
+            }
+
+            newAvatar = await _avatars.SaveAsync(content, extension, cancellationToken);
         }
 
         user.DisplayName = displayName;
@@ -147,6 +161,27 @@ public class ProfileService : IProfileService
 
         _logger.LogInformation("User {UserId} updated their profile.", request.UserId);
         return ServiceResult.Success();
+    }
+
+    /// <summary>
+    /// Returns a stream that can be rewound. Reading the signature consumes
+    /// the first bytes, and a stream that cannot seek could not then be saved,
+    /// so one is copied into memory first. The size limit has already been
+    /// checked, which is what makes buffering safe here.
+    /// </summary>
+    private static async Task<Stream> BufferAsync(Stream content, CancellationToken cancellationToken)
+    {
+        if (content.CanSeek)
+        {
+            content.Position = 0;
+            return content;
+        }
+
+        var buffer = new MemoryStream();
+        await content.CopyToAsync(buffer, cancellationToken);
+        buffer.Position = 0;
+
+        return buffer;
     }
 
     private ServiceResult ValidateAvatar(AvatarUpload avatar)

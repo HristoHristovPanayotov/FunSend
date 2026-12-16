@@ -16,8 +16,8 @@ public class ProfileServiceTests : DatabaseTestBase
     private static readonly AvatarUploadLimits Limits = new()
     {
         MaxFileSizeBytes = 1000,
-        AllowedExtensions = [".jpg", ".png"],
-        AllowedContentTypes = ["image/jpeg", "image/png"]
+        AllowedExtensions = [".jpg", ".png", ".webp"],
+        AllowedContentTypes = ["image/jpeg", "image/png", "image/webp"]
     };
 
     [SetUp]
@@ -32,11 +32,40 @@ public class ProfileServiceTests : DatabaseTestBase
             NullLogger<ProfileService>.Instance);
     }
 
+    /// <summary>
+    /// A picture whose bytes really do start with the signature of the format
+    /// its name claims, since the service checks that now.
+    /// </summary>
     private static AvatarUpload Picture(
         string fileName = "face.jpg",
         string? contentType = "image/jpeg",
         long sizeBytes = 500)
-        => new(fileName, contentType, sizeBytes, new MemoryStream(Encoding.UTF8.GetBytes("bytes")));
+        => new(fileName, contentType, sizeBytes, new MemoryStream(BytesFor(fileName)));
+
+    private static byte[] BytesFor(string fileName)
+    {
+        var body = Encoding.UTF8.GetBytes(" padding to make it longer than a header");
+
+        byte[] header = Path.GetExtension(fileName).ToLowerInvariant() switch
+        {
+            ".png" => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D],
+            ".jpg" or ".jpeg" => [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, 0x4A, 0x46, 0x49, 0x46, 0, 1],
+            ".webp" => [0x52, 0x49, 0x46, 0x46, 0x24, 0, 0, 0, 0x57, 0x45, 0x42, 0x50],
+            _ => [0x4D, 0x5A, 0x90, 0, 0x03, 0, 0, 0, 0x04, 0, 0, 0]
+        };
+
+        return [.. header, .. body];
+    }
+
+    /// <summary>A file named like an image whose bytes are something else.</summary>
+    private static AvatarUpload Mislabelled(
+        string fileName = "face.jpg",
+        string? contentType = "image/jpeg")
+        => new(
+            fileName,
+            contentType,
+            500,
+            new MemoryStream([0x4D, 0x5A, 0x90, 0x00, 0x03, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00]));
 
     [Test]
     public async Task The_edit_form_is_filled_from_the_stored_profile()
@@ -298,6 +327,68 @@ public class ProfileServiceTests : DatabaseTestBase
         });
 
         Assert.That(result.ErrorKind, Is.EqualTo(ServiceErrorKind.Validation));
+    }
+
+    [Test]
+    public async Task A_file_that_is_not_really_an_image_is_refused()
+    {
+        var user = AddUser("user");
+
+        var result = await _service.UpdateAsync(new ProfileUpdateRequest
+        {
+            UserId = user.Id,
+            DisplayName = "Name",
+            Avatar = Mislabelled()
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.ErrorKind, Is.EqualTo(ServiceErrorKind.Validation));
+            Assert.That(result.FirstError, Does.Contain("not an image"));
+            Assert.That(_avatars.SaveCount, Is.Zero, "nothing may reach storage");
+            Assert.That(Db.Users.Single().AvatarFileName, Is.Null);
+        });
+    }
+
+    [Test]
+    public async Task A_png_renamed_to_jpg_is_refused()
+    {
+        var user = AddUser("user");
+
+        // Real image bytes, wrong extension: the formats have to agree.
+        var png = Picture("real.png", "image/png");
+        var renamed = new AvatarUpload("real.jpg", "image/jpeg", png.SizeBytes, png.Content);
+
+        var result = await _service.UpdateAsync(new ProfileUpdateRequest
+        {
+            UserId = user.Id,
+            DisplayName = "Name",
+            Avatar = renamed
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.ErrorKind, Is.EqualTo(ServiceErrorKind.Validation));
+            Assert.That(_avatars.SaveCount, Is.Zero);
+        });
+    }
+
+    [TestCase("face.png", "image/png")]
+    [TestCase("face.webp", "image/webp")]
+    public async Task Every_allowed_format_is_accepted_when_the_bytes_agree(
+        string fileName,
+        string contentType)
+    {
+        var user = AddUser("user");
+
+        var result = await _service.UpdateAsync(new ProfileUpdateRequest
+        {
+            UserId = user.Id,
+            DisplayName = "Name",
+            Avatar = Picture(fileName, contentType)
+        });
+
+        Assert.That(result.Succeeded, Is.True, result.FirstError);
     }
 
     [Test]
