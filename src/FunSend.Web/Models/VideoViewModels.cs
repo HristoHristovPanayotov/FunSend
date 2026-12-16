@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using FunSend.Data.Entities;
 using FunSend.Data.Enums;
+using FunSend.Services.Comments;
 using FunSend.Services.Videos;
 
 namespace FunSend.Web.Models;
@@ -83,6 +84,24 @@ public class VideoDetailsViewModel
     public bool ViewerIsSignedIn { get; init; }
 
     public bool ViewerIsAdmin { get; init; }
+
+    public PagedResult<CommentItem> Comments { get; init; } =
+        PagedResult<CommentItem>.Empty(new PageRequest());
+
+    /// <summary>The form under the comment list.</summary>
+    public CommentFormViewModel NewComment { get; init; } = new();
+}
+
+/// <summary>What a viewer types into the comment box.</summary>
+public class CommentFormViewModel
+{
+    public int VideoId { get; set; }
+
+    [Required(ErrorMessage = "Write something first.")]
+    [StringLength(Comment.TextMaxLength, MinimumLength = 1,
+        ErrorMessage = "A comment cannot be longer than {1} characters.")]
+    [Display(Name = "Your comment")]
+    public string Text { get; set; } = string.Empty;
 }
 
 /// <summary>The search form together with its results.</summary>

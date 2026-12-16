@@ -428,6 +428,51 @@ table.data th {
     border-left-color: var(--accent);
 }
 
+/* --- Comments ----------------------------------------------------------- */
+
+.comments {
+    margin-top: 32px;
+    max-width: 720px;
+}
+
+.comment-form {
+    margin-bottom: 24px;
+}
+
+.comment-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.comment {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+}
+
+.comment.removed {
+    opacity: 0.55;
+}
+
+.comment-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    font-size: 0.875rem;
+    margin-bottom: 6px;
+}
+
+.comment-text {
+    margin: 0 0 6px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 /* --- Pager -------------------------------------------------------------- */
 
 .pager {

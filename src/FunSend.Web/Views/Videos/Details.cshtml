@@ -108,9 +108,11 @@
             </div>
         </div>
 
-        <p class="muted">
-            Comments arrive in the next stage of the project, together with the
-            social features from the plan.
-        </p>
     </aside>
 </article>
+
+<partial name="_Comments" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

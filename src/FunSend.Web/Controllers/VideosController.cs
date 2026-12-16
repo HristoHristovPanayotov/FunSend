@@ -1,6 +1,7 @@
 using FunSend.Data;
 using FunSend.Data.Constants;
 using FunSend.Data.Entities;
+using FunSend.Services.Comments;
 using FunSend.Services.Common;
 using FunSend.Services.Social;
 using FunSend.Services.Storage;
@@ -21,8 +22,12 @@ namespace FunSend.Web.Controllers;
 /// </summary>
 public class VideosController : Controller
 {
+    /// <summary>How many comments one page of the details view shows.</summary>
+    public const int CommentsPerPage = 20;
+
     private readonly IVideoService _videos;
     private readonly ISocialService _social;
+    private readonly ICommentService _comments;
     private readonly IVideoStorage _storage;
     private readonly FunSendDbContext _db;
     private readonly UserManager<ApplicationUser> _users;
@@ -31,6 +36,7 @@ public class VideosController : Controller
     public VideosController(
         IVideoService videos,
         ISocialService social,
+        ICommentService comments,
         IVideoStorage storage,
         FunSendDbContext db,
         UserManager<ApplicationUser> users,
@@ -38,6 +44,7 @@ public class VideosController : Controller
     {
         _videos = videos;
         _social = social;
+        _comments = comments;
         _storage = storage;
         _db = db;
         _users = users;
@@ -45,7 +52,10 @@ public class VideosController : Controller
     }
 
     /// <summary>The player page.</summary>
-    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Details(
+        int id,
+        int commentsPage = 1,
+        CancellationToken cancellationToken = default)
     {
         var viewerId = _users.GetUserId(User);
         var isAdmin = User.IsInRole(RoleNames.Admin);
@@ -59,12 +69,91 @@ public class VideosController : Controller
 
         await _videos.RecordViewAsync(id, viewerId, cancellationToken);
 
+        var comments = await _comments.GetForVideoAsync(
+            id,
+            viewerId,
+            new PageRequest(commentsPage, CommentsPerPage),
+            isAdmin,
+            cancellationToken);
+
         return View(new VideoDetailsViewModel
         {
             Video = result.Value,
             ViewerIsSignedIn = viewerId is not null,
-            ViewerIsAdmin = isAdmin
+            ViewerIsAdmin = isAdmin,
+            Comments = comments.Value ?? PagedResult<CommentItem>.Empty(new PageRequest()),
+            NewComment = new CommentFormViewModel { VideoId = id }
         });
+    }
+
+    /// <summary>Writes a comment, then returns to the video it belongs to.</summary>
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> Comment(
+        // The form lives inside the details view model, so its fields are
+        // posted as NewComment.VideoId and NewComment.Text. Without the prefix
+        // nothing binds: the text arrives empty and the id as zero.
+        [Bind(Prefix = nameof(VideoDetailsViewModel.NewComment))] CommentFormViewModel model,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["Error"] = ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .FirstOrDefault() ?? "The comment could not be saved.";
+
+            return RedirectToAction(nameof(Details), new { id = model.VideoId });
+        }
+
+        var result = await _comments.AddAsync(
+            model.VideoId,
+            _users.GetUserId(User)!,
+            model.Text,
+            cancellationToken);
+
+        if (!result.Succeeded)
+        {
+            if (result.ErrorKind == ServiceErrorKind.NotFound)
+            {
+                return NotFound();
+            }
+
+            if (result.ErrorKind == ServiceErrorKind.Forbidden)
+            {
+                return Forbid();
+            }
+
+            TempData["Error"] = result.FirstError;
+        }
+
+        return RedirectToAction(nameof(Details), new { id = model.VideoId });
+    }
+
+    /// <summary>
+    /// Takes a comment down. The service decides whether this user may: the
+    /// person who wrote it, the author of the video, or an administrator.
+    /// </summary>
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> RemoveComment(
+        int id,
+        int videoId,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _comments.RemoveAsync(
+            id,
+            _users.GetUserId(User)!,
+            User.IsInRole(RoleNames.Admin),
+            cancellationToken);
+
+        if (!result.Succeeded)
+        {
+            return ToActionResult(result);
+        }
+
+        TempData["Success"] = "The comment was removed.";
+        return RedirectToAction(nameof(Details), new { id = videoId });
     }
 
     /// <summary>

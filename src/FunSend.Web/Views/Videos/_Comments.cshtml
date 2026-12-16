@@ -1,0 +1,93 @@
+@model VideoDetailsViewModel
+@{
+    var comments = Model.Comments;
+    var video = Model.Video;
+}
+
+<section class="comments">
+    <h2>Comments (@comments.TotalCount)</h2>
+
+    @if (Model.ViewerIsSignedIn && video.Status != VideoStatus.Removed)
+    {
+        <form class="comment-form" asp-controller="Videos" asp-action="Comment" method="post">
+            <input type="hidden" asp-for="NewComment.VideoId" />
+
+            <div class="field">
+                <label asp-for="NewComment.Text"></label>
+                <textarea asp-for="NewComment.Text" rows="3"
+                          maxlength="@Comment.TextMaxLength"
+                          placeholder="Say something about this video"></textarea>
+                <span asp-validation-for="NewComment.Text" class="text-danger"></span>
+            </div>
+
+            <button class="button small" type="submit">Post</button>
+        </form>
+    }
+    else if (!Model.ViewerIsSignedIn)
+    {
+        <p class="muted">
+            <a asp-area="Identity" asp-page="/Account/Login">Sign in</a> to comment.
+        </p>
+    }
+
+    @if (comments.Items.Count == 0)
+    {
+        <p class="muted">No comments yet.</p>
+    }
+    else
+    {
+        <ul class="comment-list">
+            @foreach (var comment in comments.Items)
+            {
+                <li class="comment @(comment.IsRemoved ? "removed" : "")">
+                    <div class="comment-head">
+                        <a asp-controller="Profile" asp-action="Index" asp-route-id="@comment.AuthorId">
+                            @comment.AuthorDisplayName
+                        </a>
+                        <span class="muted">@comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+
+                        @if (comment.IsRemoved)
+                        {
+                            <span class="pill">removed</span>
+                        }
+                    </div>
+
+                    <p class="comment-text">@comment.Text</p>
+
+                    @if (comment.ViewerCanRemove && !comment.IsRemoved)
+                    {
+                        <form asp-controller="Videos" asp-action="RemoveComment"
+                              asp-route-id="@comment.Id" asp-route-videoId="@video.Id"
+                              method="post"
+                              onsubmit="return confirm('Remove this comment?');">
+                            <button class="link-button" type="submit">Remove</button>
+                        </form>
+                    }
+                </li>
+            }
+        </ul>
+
+        @if (comments.TotalPages > 1)
+        {
+            <nav class="pager" aria-label="Comment pages">
+                @if (comments.HasPrevious)
+                {
+                    <a class="button secondary small"
+                       asp-controller="Videos" asp-action="Details"
+                       asp-route-id="@video.Id"
+                       asp-route-commentsPage="@(comments.Page - 1)">Previous</a>
+                }
+
+                <span class="muted">Page @comments.Page of @comments.TotalPages</span>
+
+                @if (comments.HasNext)
+                {
+                    <a class="button secondary small"
+                       asp-controller="Videos" asp-action="Details"
+                       asp-route-id="@video.Id"
+                       asp-route-commentsPage="@(comments.Page + 1)">Next</a>
+                }
+            </nav>
+        }
+    }
+</section>
