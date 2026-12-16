@@ -376,7 +376,12 @@ public class ServiceWriteTests : SqlServerTestBase
                 "face.jpg",
                 "image/jpeg",
                 1024,
-                new MemoryStream(Encoding.UTF8.GetBytes("picture")))
+                // Real JPEG signature: the service checks the bytes, not the name.
+                new MemoryStream(
+                [
+                    0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01,
+                    .. Encoding.UTF8.GetBytes(" padding after the header")
+                ]))
         });
 
         Db.ChangeTracker.Clear();
