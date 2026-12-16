@@ -55,7 +55,8 @@ Stage 1 (concept, research, database, foundation) and part of stage 2
 - Identity with the three roles (Viewer, Creator, Admin), a secure
   authentication cookie and CSRF protection on every POST
 - registration that asks for a display name and assigns the roles, and profile
-  editing with a picture
+  editing with a picture that is checked to be one
+- comments with their own moderation, and an author's figures on their profile
 - the whole database: eighteen tables, the `InitialCreate` migration, the
   seeded roles, categories and demo accounts, and `docs/database/schema.sql`
   as the readable reference
@@ -63,9 +64,9 @@ Stage 1 (concept, research, database, foundation) and part of stage 2
   length checks, likes, follows, saved videos, notifications and statistics
 - the pages: feed, personal feed, player, upload, search, profile, saved
   videos, notifications, administrator dashboard, and custom 403/404/500 pages
-- 105 unit tests, 89% line coverage of the business layer, plus 51 integration
-  tests against a real SQL Server for the constraints and query translation the
-  in-memory provider cannot check
+- 143 unit tests, 90.6% line coverage of the business layer, plus 51
+  integration tests against a real SQL Server for the constraints and query
+  translation the in-memory provider cannot check
 - a GitHub Actions workflow that builds, runs both suites against a SQL Server
   service container, and fails if coverage drops under 65%
 
