@@ -1,16 +1,19 @@
 @*
     Client-side validation. The scripts come from a CDN rather than from
-    wwwroot/lib, because nothing in this project vendors them and a missing
-    file here fails silently: the form still posts and the server still
-    validates, so a broken path would not be noticed until somebody checked
-    why no message appears before submitting.
+    wwwroot/lib, because nothing in this project vendors them.
+
+    The integrity hashes below were computed from the files these exact URLs
+    serve, with `openssl dgst -sha384`. They are not decorative: a wrong hash
+    makes the browser refuse the script, and because the server validates every
+    form again, the page keeps working and nothing says the validation stopped
+    running. Recompute them if a version here changes.
 *@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
-        integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
+        integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs"
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"
-        integrity="sha512-UQ0WdQ2f1+zuS5ckwP+ESzjvDZopWCqExcpNrQnhz9lLWdDqezAUx+E5oZkoNlPxuOhPHRmAfo4bzN8CnkmpIg=="
+        integrity="sha384-aEDtD4n2FLrMdE9psop0SHdNyy/W9cBjH22rSRp+3wPHd62Y32uijc0H2eLmgaSn"
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"
-        integrity="sha512-xq2cZuKqoRPLigzBrPssaBzqfqIqkmiuLOPbUYIn+gzD/6NFlTxOqPMjTiondTmyLZ0Qf3bbcWqtoHS1rHFmBg=="
+        integrity="sha384-DU2a51mTHKDhpXhTyJQ++hP8L9L8Gc48TlvbzBmUof71V7kNVs4ELmaVJKPxcAGn"
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
