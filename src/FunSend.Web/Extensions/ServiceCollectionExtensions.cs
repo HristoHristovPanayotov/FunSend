@@ -4,6 +4,7 @@ using FunSend.Data.Seeding;
 using FunSend.Services.Comments;
 using FunSend.Services.Notifications;
 using FunSend.Services.Profiles;
+using FunSend.Services.Reports;
 using FunSend.Services.Social;
 using FunSend.Services.Statistics;
 using FunSend.Services.Storage;
@@ -142,6 +143,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IVideoService, VideoService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<ICommentService, CommentService>();
+        services.AddScoped<IReportService, ReportService>();
         services.AddScoped<ISocialService, SocialService>();
         services.AddScoped<IStatisticsService, StatisticsService>();
         services.AddScoped<IProfileService, ProfileService>();

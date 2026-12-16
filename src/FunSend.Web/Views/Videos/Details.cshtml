@@ -73,6 +73,15 @@
             </p>
         }
 
+        @if (Model.ViewerIsSignedIn && !video.ViewerCanDelete)
+        {
+            <partial name="_ReportForm" model="@(new ReportFormViewModel
+                {
+                    VideoId = video.Id,
+                    ReturnVideoId = video.Id
+                })" />
+        }
+
         @if (Model.ViewerIsAdmin && video.Status != VideoStatus.Removed)
         {
             <form class="form-card" asp-controller="Admin" asp-action="RemoveVideo" method="post">

@@ -1,5 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using FunSend.Data.Entities;
+using FunSend.Data.Enums;
 using FunSend.Services.Notifications;
+using FunSend.Services.Reports;
 using FunSend.Services.Social;
 using FunSend.Services.Statistics;
 using FunSend.Services.Videos;
@@ -49,6 +52,36 @@ public class AdminDashboardViewModel
 
     /// <summary>The largest daily figure, so the bars can be scaled.</summary>
     public int PeakDailyViews => ViewsPerDay.Count == 0 ? 0 : ViewsPerDay.Max(d => d.Views);
+}
+
+/// <summary>What a viewer says when reporting a video or a comment.</summary>
+public class ReportFormViewModel
+{
+    /// <summary>Set when reporting a video; otherwise CommentId is.</summary>
+    public int? VideoId { get; set; }
+
+    public int? CommentId { get; set; }
+
+    /// <summary>Where to send the viewer back to.</summary>
+    public int ReturnVideoId { get; set; }
+
+    [Required(ErrorMessage = "Say what is wrong with it.")]
+    [StringLength(Report.ReasonMaxLength, MinimumLength = 3,
+        ErrorMessage = "The reason must be between {2} and {1} characters.")]
+    [Display(Name = "What is wrong with it")]
+    public string Reason { get; set; } = string.Empty;
+}
+
+/// <summary>The moderation queue.</summary>
+public class ReportQueueViewModel
+{
+    public PagedResult<ReportItem> Reports { get; init; } =
+        PagedResult<ReportItem>.Empty(new PageRequest());
+
+    public required ReportCounts Counts { get; init; }
+
+    /// <summary>Null means every state.</summary>
+    public ReportStatus? Status { get; init; }
 }
 
 /// <summary>The reason a moderator gives when taking a video down.</summary>

@@ -1,0 +1,26 @@
+@*
+    The report box, used for a video and for a comment. The caller says which
+    by setting VideoId or CommentId on the model, never both: the Reports
+    table allows exactly one target and a check constraint enforces it.
+*@
+@model ReportFormViewModel
+
+<details class="report">
+    <summary>Report</summary>
+
+    <form asp-controller="Reports" asp-action="Create" method="post">
+        <input type="hidden" asp-for="VideoId" />
+        <input type="hidden" asp-for="CommentId" />
+        <input type="hidden" asp-for="ReturnVideoId" />
+
+        <div class="field">
+            <label asp-for="Reason"></label>
+            <textarea asp-for="Reason" rows="2"
+                      maxlength="@Report.ReasonMaxLength"
+                      placeholder="Why does this break the rules?"></textarea>
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+
+        <button class="button secondary small" type="submit">Send the report</button>
+    </form>
+</details>
