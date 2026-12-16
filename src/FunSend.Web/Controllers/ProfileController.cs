@@ -3,6 +3,7 @@ using FunSend.Data.Entities;
 using FunSend.Services.Common;
 using FunSend.Services.Profiles;
 using FunSend.Services.Social;
+using FunSend.Services.Statistics;
 using FunSend.Services.Videos;
 using FunSend.Web.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -21,6 +22,7 @@ public class ProfileController : Controller
     private readonly ISocialService _social;
     private readonly IVideoService _videos;
     private readonly IProfileService _profiles;
+    private readonly IStatisticsService _statistics;
     private readonly UserManager<ApplicationUser> _users;
     private readonly AvatarUploadLimits _avatarLimits;
 
@@ -28,12 +30,14 @@ public class ProfileController : Controller
         ISocialService social,
         IVideoService videos,
         IProfileService profiles,
+        IStatisticsService statistics,
         UserManager<ApplicationUser> users,
         IOptions<AvatarUploadLimits> avatarLimits)
     {
         _social = social;
         _videos = videos;
         _profiles = profiles;
+        _statistics = statistics;
         _users = users;
         _avatarLimits = avatarLimits.Value;
     }
@@ -65,12 +69,29 @@ public class ProfileController : Controller
             isAdmin,
             cancellationToken);
 
+        // Only the owner of the profile and an administrator get the figures;
+        // for anybody else the service answers Forbidden and the panel is left
+        // off the page.
+        CreatorActivity? statistics = null;
+
+        if (viewerId is not null && (profile.Value.IsOwnProfile || isAdmin))
+        {
+            var activity = await _statistics.GetCreatorStatisticsAsync(
+                id,
+                viewerId,
+                isAdmin,
+                cancellationToken);
+
+            statistics = activity.Value;
+        }
+
         return View(new ProfileViewModel
         {
             Profile = profile.Value,
             Videos = videos,
             ViewerIsSignedIn = viewerId is not null,
-            ViewerIsAdmin = isAdmin
+            ViewerIsAdmin = isAdmin,
+            Statistics = statistics
         });
     }
 

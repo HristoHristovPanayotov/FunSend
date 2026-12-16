@@ -17,6 +17,12 @@ public class ProfileViewModel
     public bool ViewerIsSignedIn { get; init; }
 
     public bool ViewerIsAdmin { get; init; }
+
+    /// <summary>
+    /// The author's own figures, loaded only for the owner of the profile and
+    /// for an administrator; the service refuses anybody else.
+    /// </summary>
+    public CreatorActivity? Statistics { get; init; }
 }
 
 /// <summary>The notification list.</summary>
