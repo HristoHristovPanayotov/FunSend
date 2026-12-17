@@ -408,6 +408,7 @@ public class VideoService : IVideoService
         {
             report.Status = ReportStatus.Accepted;
             report.ResolvedAt = DateTime.UtcNow;
+            report.ResolvedById = moderatorId;
         }
 
         await _db.SaveChangesAsync(cancellationToken);

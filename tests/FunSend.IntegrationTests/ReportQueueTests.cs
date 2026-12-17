@@ -243,6 +243,44 @@ public class ReportQueueTests : SqlServerTestBase
     }
 
     [Test]
+    public async Task A_decided_report_records_which_moderator_decided_it()
+    {
+        var author = await AddUserAsync("Author");
+        var reporter = await AddUserAsync("Reporter");
+        var admin = await AddUserAsync("The Moderator");
+        var category = await AddCategoryAsync();
+        var accepted = await AddVideoAsync(author.Id, category.Id);
+        var rejected = await AddVideoAsync(author.Id, category.Id, title: "Another");
+
+        await _service.ReportVideoAsync(accepted.Id, reporter.Id, "Take it down");
+        await _service.ReportVideoAsync(rejected.Id, reporter.Id, "I do not like it");
+        Db.ChangeTracker.Clear();
+
+        var acceptedId = await Db.Reports
+            .Where(r => r.VideoId == accepted.Id).Select(r => r.Id).SingleAsync();
+
+        var rejectedId = await Db.Reports
+            .Where(r => r.VideoId == rejected.Id).Select(r => r.Id).SingleAsync();
+
+        await _service.AcceptAsync(acceptedId, admin.Id);
+        await _service.RejectAsync(rejectedId, admin.Id);
+        Db.ChangeTracker.Clear();
+
+        var queue = await _service.GetQueueAsync(null, new PageRequest());
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(
+                await Db.Reports.CountAsync(r => r.ResolvedById == admin.Id),
+                Is.EqualTo(2),
+                "both decisions carry the moderator");
+            Assert.That(
+                queue.Items.Select(r => r.ResolvedByDisplayName),
+                Is.All.EqualTo("The Moderator"));
+        });
+    }
+
+    [Test]
     public async Task Deleting_a_reported_video_clears_its_reports()
     {
         var author = await AddUserAsync("Author");

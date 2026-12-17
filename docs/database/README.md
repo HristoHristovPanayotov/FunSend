@@ -17,6 +17,7 @@ erDiagram
     AspNetUsers  ||--o{ VideoViews    : watches
     AspNetUsers  ||--o{ Notifications : receives
     AspNetUsers  ||--o{ Reports       : files
+    AspNetUsers  ||--o{ Reports       : resolves
 
     Categories   ||--o{ Videos        : groups
 
@@ -123,6 +124,7 @@ erDiagram
         int VideoId FK
         int CommentId FK
         nvarchar ReporterId FK
+        nvarchar ResolvedById FK
     }
 ```
 

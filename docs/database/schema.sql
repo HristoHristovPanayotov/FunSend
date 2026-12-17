@@ -242,6 +242,7 @@ CREATE TABLE [Reports]
     [VideoId]    INT           NULL,
     [CommentId]  INT           NULL,
     [ReporterId] NVARCHAR(450) NOT NULL,
+    [ResolvedById] NVARCHAR(450) NULL,
     CONSTRAINT [PK_Reports] PRIMARY KEY ([Id]),
     CONSTRAINT [FK_Reports_Videos_VideoId]
         FOREIGN KEY ([VideoId]) REFERENCES [Videos] ([Id]) ON DELETE CASCADE,
@@ -249,6 +250,8 @@ CREATE TABLE [Reports]
         FOREIGN KEY ([CommentId]) REFERENCES [Comments] ([Id]) ON DELETE NO ACTION,
     CONSTRAINT [FK_Reports_AspNetUsers_ReporterId]
         FOREIGN KEY ([ReporterId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_Reports_AspNetUsers_ResolvedById]
+        FOREIGN KEY ([ResolvedById]) REFERENCES [AspNetUsers] ([Id]) ON DELETE NO ACTION,
     CONSTRAINT [CK_Reports_ExactlyOneTarget] CHECK
         (([VideoId] IS NOT NULL AND [CommentId] IS NULL)
          OR ([VideoId] IS NULL AND [CommentId] IS NOT NULL))
@@ -258,3 +261,4 @@ CREATE INDEX [IX_Reports_Status_CreatedAt] ON [Reports] ([Status], [CreatedAt]);
 CREATE INDEX [IX_Reports_VideoId] ON [Reports] ([VideoId]);
 CREATE INDEX [IX_Reports_CommentId] ON [Reports] ([CommentId]);
 CREATE INDEX [IX_Reports_ReporterId] ON [Reports] ([ReporterId]);
+CREATE INDEX [IX_Reports_ResolvedById] ON [Reports] ([ResolvedById]);

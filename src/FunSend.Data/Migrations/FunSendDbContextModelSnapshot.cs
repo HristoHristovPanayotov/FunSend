@@ -293,6 +293,9 @@ namespace FunSend.Data.Migrations
                     b.Property<DateTime?>("ResolvedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ResolvedById")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -304,6 +307,8 @@ namespace FunSend.Data.Migrations
                     b.HasIndex("CommentId");
 
                     b.HasIndex("ReporterId");
+
+                    b.HasIndex("ResolvedById");
 
                     b.HasIndex("VideoId");
 
@@ -668,6 +673,11 @@ namespace FunSend.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("FunSend.Data.Entities.ApplicationUser", "ResolvedBy")
+                        .WithMany()
+                        .HasForeignKey("ResolvedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("FunSend.Data.Entities.Video", "Video")
                         .WithMany()
                         .HasForeignKey("VideoId")
@@ -676,6 +686,8 @@ namespace FunSend.Data.Migrations
                     b.Navigation("Comment");
 
                     b.Navigation("Reporter");
+
+                    b.Navigation("ResolvedBy");
 
                     b.Navigation("Video");
                 });

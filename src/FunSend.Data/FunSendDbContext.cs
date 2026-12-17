@@ -318,7 +318,13 @@ public class FunSendDbContext : IdentityDbContext<ApplicationUser>
                 .HasForeignKey(r => r.ReporterId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            entity.HasOne(r => r.ResolvedBy)
+                .WithMany()
+                .HasForeignKey(r => r.ResolvedById)
+                .OnDelete(DeleteBehavior.Restrict);
+
             entity.HasIndex(r => new { r.Status, r.CreatedAt });
+            entity.HasIndex(r => r.ResolvedById);
 
             entity.ToTable(t => t.HasCheckConstraint(
                 "CK_Reports_ExactlyOneTarget",

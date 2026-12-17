@@ -16,6 +16,10 @@ public sealed record ReportItem
     public string ReporterId { get; init; } = string.Empty;
     public string ReporterDisplayName { get; init; } = string.Empty;
 
+    /// <summary>The moderator who decided it; null while it is still waiting.</summary>
+    public string? ResolvedById { get; init; }
+    public string? ResolvedByDisplayName { get; init; }
+
     /// <summary>Set when the report is about a video.</summary>
     public int? VideoId { get; init; }
     public string? VideoTitle { get; init; }

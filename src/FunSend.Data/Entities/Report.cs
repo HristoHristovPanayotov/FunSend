@@ -31,4 +31,12 @@ public class Report
     public string ReporterId { get; set; } = string.Empty;
 
     public ApplicationUser? Reporter { get; set; }
+
+    /// <summary>
+    /// The moderator who decided it; null while the report is still waiting.
+    /// A queue is also a record of who decided what, which needs a name on it.
+    /// </summary>
+    public string? ResolvedById { get; set; }
+
+    public ApplicationUser? ResolvedBy { get; set; }
 }

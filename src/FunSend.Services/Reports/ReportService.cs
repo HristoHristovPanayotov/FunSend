@@ -185,6 +185,8 @@ public class ReportService : IReportService
                 ResolvedAt = r.ResolvedAt,
                 ReporterId = r.ReporterId,
                 ReporterDisplayName = r.Reporter!.DisplayName,
+                ResolvedById = r.ResolvedById,
+                ResolvedByDisplayName = r.ResolvedBy != null ? r.ResolvedBy.DisplayName : null,
                 VideoId = r.VideoId,
                 VideoTitle = r.Video != null ? r.Video.Title : null,
                 CommentId = r.CommentId,
@@ -273,6 +275,7 @@ public class ReportService : IReportService
 
         report.Status = ReportStatus.Accepted;
         report.ResolvedAt = DateTime.UtcNow;
+        report.ResolvedById = moderatorId;
         await _db.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation(
@@ -303,6 +306,7 @@ public class ReportService : IReportService
 
         report.Status = ReportStatus.Rejected;
         report.ResolvedAt = DateTime.UtcNow;
+        report.ResolvedById = moderatorId;
         await _db.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation(
