@@ -31,6 +31,7 @@ public class ReportQueueTests : SqlServerTestBase
             Db,
             new TestStorage(),
             new VideoUploadValidator(Options.Create(new VideoUploadLimits())),
+            new VideoDurationReader(),
             notifications,
             NullLogger<VideoService>.Instance);
 
@@ -303,6 +304,7 @@ public class ReportQueueTests : SqlServerTestBase
             Db,
             new TestStorage(),
             new VideoUploadValidator(Options.Create(new VideoUploadLimits())),
+            new VideoDurationReader(),
             new NotificationService(Db),
             NullLogger<VideoService>.Instance);
 

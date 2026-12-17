@@ -18,6 +18,7 @@ public class VideoService : IVideoService
     private readonly FunSendDbContext _db;
     private readonly IVideoStorage _storage;
     private readonly IVideoUploadValidator _validator;
+    private readonly IVideoDurationReader _durations;
     private readonly INotificationService _notifications;
     private readonly ILogger<VideoService> _logger;
 
@@ -25,12 +26,14 @@ public class VideoService : IVideoService
         FunSendDbContext db,
         IVideoStorage storage,
         IVideoUploadValidator validator,
+        IVideoDurationReader durations,
         INotificationService notifications,
         ILogger<VideoService> logger)
     {
         _db = db;
         _storage = storage;
         _validator = validator;
+        _durations = durations;
         _notifications = notifications;
         _logger = logger;
     }
@@ -189,18 +192,30 @@ public class VideoService : IVideoService
             return ServiceResult<int>.Invalid("The selected category does not exist.");
         }
 
+        var extension = _validator.GetNormalisedExtension(request.FileName);
+
+        // The browser reports a length, but a request can carry any number at
+        // all, so the file's own header decides whenever it can be read. Only
+        // a container the reader does not understand falls back to the client,
+        // and the validator bounds that either way.
+        var measured = await _durations.TryReadSecondsAsync(
+            request.Content,
+            extension,
+            cancellationToken);
+
+        var durationSeconds = measured ?? request.DurationSeconds;
+
         var validation = _validator.Validate(new VideoUploadDescriptor(
             request.FileName,
             request.ContentType,
             request.SizeBytes,
-            request.DurationSeconds));
+            durationSeconds));
 
         if (!validation.Succeeded)
         {
             return ServiceResult<int>.Invalid([.. validation.Errors]);
         }
 
-        var extension = _validator.GetNormalisedExtension(request.FileName);
         var storedFileName = await _storage.SaveAsync(request.Content, extension, cancellationToken);
 
         try
@@ -213,7 +228,7 @@ public class VideoService : IVideoService
                     : request.Description.Trim(),
                 StoredFileName = storedFileName,
                 FileSizeBytes = request.SizeBytes,
-                DurationSeconds = request.DurationSeconds,
+                DurationSeconds = durationSeconds,
                 Status = VideoStatus.Published,
                 Visibility = request.Visibility,
                 CreatedAt = DateTime.UtcNow,

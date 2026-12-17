@@ -24,6 +24,7 @@ public class ReportServiceTests : DatabaseTestBase
             Db,
             new InMemoryVideoStorage(),
             BuildValidator(),
+            new VideoDurationReader(),
             notifications,
             NullLogger<VideoService>.Instance);
 

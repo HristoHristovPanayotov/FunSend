@@ -36,6 +36,7 @@ public class ServiceQueryTests : SqlServerTestBase
             Db,
             _storage,
             new VideoUploadValidator(Options.Create(new VideoUploadLimits())),
+            new VideoDurationReader(),
             _notifications,
             NullLogger<VideoService>.Instance);
 

@@ -140,6 +140,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IVideoStorage, LocalVideoStorage>();
         services.AddScoped<IAvatarStorage, LocalAvatarStorage>();
         services.AddScoped<IVideoUploadValidator, VideoUploadValidator>();
+        services.AddScoped<IVideoDurationReader, VideoDurationReader>();
         services.AddScoped<IVideoService, VideoService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<ICommentService, CommentService>();

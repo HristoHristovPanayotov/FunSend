@@ -23,6 +23,7 @@ public class VideoServiceTests : DatabaseTestBase
             Db,
             _storage,
             BuildValidator(),
+            new VideoDurationReader(),
             BuildNotifications(),
             NullLogger<VideoService>.Instance);
     }
@@ -155,6 +156,102 @@ public class VideoServiceTests : DatabaseTestBase
         Assert.That(
             VideoService.ParseHashtags(raw),
             Has.Count.EqualTo(VideoService.MaxHashtagsPerVideo));
+    }
+
+    /// <summary>
+    /// A minimal MP4 whose header really says how long it is, so the service
+    /// can measure it instead of believing the request.
+    /// </summary>
+    private static byte[] Mp4OfSeconds(uint seconds)
+    {
+        static byte[] Box(string type, byte[] body)
+        {
+            var box = new byte[8 + body.Length];
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(
+                box.AsSpan(0, 4), (uint)box.Length);
+            Encoding.ASCII.GetBytes(type).CopyTo(box, 4);
+            body.CopyTo(box, 8);
+
+            return box;
+        }
+
+        static byte[] U32(uint value)
+        {
+            var bytes = new byte[4];
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(bytes, value);
+
+            return bytes;
+        }
+
+        // timescale 1000, so the duration is in milliseconds
+        var mvhd = Box("mvhd",
+            [.. new byte[] { 0, 0, 0, 0 }, .. U32(0), .. U32(0), .. U32(1000), .. U32(seconds * 1000)]);
+
+        return [.. Box("ftyp", Encoding.ASCII.GetBytes("isom")), .. Box("moov", mvhd)];
+    }
+
+    [Test]
+    public async Task The_length_in_the_file_wins_over_the_length_the_request_claims()
+    {
+        var category = AddCategory();
+        var author = AddUser("author");
+
+        var request = BuildUpload(author.Id, category.Id) with
+        {
+            DurationSeconds = 5,
+            Content = new MemoryStream(Mp4OfSeconds(30))
+        };
+
+        var result = await _service.UploadAsync(request);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Succeeded, Is.True, result.FirstError);
+            Assert.That(
+                Db.Videos.Single().DurationSeconds,
+                Is.EqualTo(30),
+                "the header said 30 seconds, the request said 5");
+        });
+    }
+
+    [Test]
+    public async Task A_video_over_the_limit_is_refused_however_short_the_request_claims_it_is()
+    {
+        var category = AddCategory();
+        var author = AddUser("author");
+
+        // The limit in these tests is 180 seconds.
+        var request = BuildUpload(author.Id, category.Id) with
+        {
+            DurationSeconds = 10,
+            Content = new MemoryStream(Mp4OfSeconds(300))
+        };
+
+        var result = await _service.UploadAsync(request);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.ErrorKind, Is.EqualTo(ServiceErrorKind.Validation));
+            Assert.That(Db.Videos.Count(), Is.Zero);
+            Assert.That(_storage.SaveCount, Is.Zero, "nothing is written for a file that is too long");
+        });
+    }
+
+    [Test]
+    public async Task A_container_the_server_cannot_measure_falls_back_to_the_request()
+    {
+        var category = AddCategory();
+        var author = AddUser("author");
+
+        // The default upload content is not a real container.
+        var result = await _service.UploadAsync(
+            BuildUpload(author.Id, category.Id) with { DurationSeconds = 42 });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Succeeded, Is.True, result.FirstError);
+            Assert.That(Db.Videos.Single().DurationSeconds, Is.EqualTo(42));
+        });
     }
 
     // --- Delete -----------------------------------------------------------
