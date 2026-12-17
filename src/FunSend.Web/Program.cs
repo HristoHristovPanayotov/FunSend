@@ -1,5 +1,6 @@
 using FunSend.Data;
 using FunSend.Data.Seeding;
+using FunSend.Services.Storage;
 using FunSend.Services.Videos;
 using FunSend.Web;
 using FunSend.Web.Extensions;
@@ -11,6 +12,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Net.Http.Headers;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -147,6 +149,41 @@ app.UseStaticFiles(new StaticFileOptions
             "public,max-age=604800";
     }
 });
+
+// Avatars are static files under wwwroot when the application runs from a
+// folder it owns. A hosted deployment is the other case: the application
+// folder is replaced on every deploy, so anything written into wwwroot is
+// lost, and the pictures have to live on whatever persistent path the host
+// offers. When the configured folder is outside wwwroot it gets its own
+// provider at the same public path, so the views keep building the same URLs
+// and nothing else in the application has to know where the files went.
+var avatarStorage = app.Services
+    .GetRequiredService<IOptions<LocalAvatarStorageOptions>>().Value;
+
+var webRoot = Path.GetFullPath(
+    app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot"));
+
+var avatarRoot = Path.GetFullPath(avatarStorage.RootPath);
+
+if (!avatarRoot.StartsWith(webRoot, StringComparison.OrdinalIgnoreCase))
+{
+    // The folder has to exist before the provider is built, or it serves
+    // nothing until the first picture is uploaded and the process restarts.
+    Directory.CreateDirectory(avatarRoot);
+
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(avatarRoot),
+        RequestPath = avatarStorage.PublicPath.TrimEnd('/'),
+        OnPrepareResponse = context =>
+        {
+            // Same reasoning as above: the name carries a GUID that changes
+            // when the picture does, so a stale copy cannot be served.
+            context.Context.Response.Headers[HeaderNames.CacheControl] =
+                "public,max-age=604800";
+        }
+    });
+}
 
 app.UseRouting();
 
