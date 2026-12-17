@@ -59,7 +59,7 @@
                 @if (video.ViewerCanDelete)
                 {
                     <form asp-controller="Videos" asp-action="Delete" asp-route-id="@video.Id" method="post"
-                          onsubmit="return confirm('Delete this video for good?');">
+                          data-confirm="Delete this video for good?">
                         <button class="button secondary" type="submit">Delete</button>
                     </form>
                 }

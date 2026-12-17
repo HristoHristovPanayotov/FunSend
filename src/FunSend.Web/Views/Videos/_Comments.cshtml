@@ -60,7 +60,7 @@
                             <form asp-controller="Videos" asp-action="RemoveComment"
                                   asp-route-id="@comment.Id" asp-route-videoId="@video.Id"
                                   method="post"
-                                  onsubmit="return confirm('Remove this comment?');">
+                                  data-confirm="Remove this comment?">
                                 <button class="link-button" type="submit">Remove</button>
                             </form>
                         }

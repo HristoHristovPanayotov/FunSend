@@ -102,7 +102,7 @@ else
                     <div class="player-actions">
                         <form asp-action="AcceptReport" asp-route-id="@report.Id"
                               asp-route-status="@Model.Status" method="post"
-                              onsubmit="return confirm('Accept the report and take the content down?');">
+                              data-confirm="Accept the report and take the content down?">
                             <button class="button small" type="submit">Accept and take down</button>
                         </form>
 

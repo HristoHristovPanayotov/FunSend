@@ -2,6 +2,7 @@ using FunSend.Data;
 using FunSend.Data.Seeding;
 using FunSend.Services.Videos;
 using FunSend.Web.Extensions;
+using FunSend.Web.Middleware;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -48,6 +49,10 @@ else
     app.UseExceptionHandler("/error/500");
     app.UseHsts();
 }
+
+// Before anything is written, so every response carries them, the error
+// pages and the static files included.
+app.UseSecurityHeaders();
 
 // Custom pages for 404, 403 and the other status codes, as the task requires.
 app.UseStatusCodePagesWithReExecute("/error/{0}");

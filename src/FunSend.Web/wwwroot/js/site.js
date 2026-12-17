@@ -13,6 +13,22 @@
         });
     }
 
+    // Forms that ask before doing something irreversible. The question used
+    // to sit in an onsubmit attribute on each form, which a Content-Security
+    // -Policy without unsafe-inline refuses to run - and it would have failed
+    // silently, submitting without asking.
+    document.addEventListener("submit", function (event) {
+        var form = event.target;
+
+        if (!form.hasAttribute || !form.hasAttribute("data-confirm")) {
+            return;
+        }
+
+        if (!window.confirm(form.getAttribute("data-confirm"))) {
+            event.preventDefault();
+        }
+    });
+
     // The upload form needs the length of the video, which only the browser
     // knows before the file is sent. The server validates it again.
     var fileInput = document.querySelector("[data-video-input]");
