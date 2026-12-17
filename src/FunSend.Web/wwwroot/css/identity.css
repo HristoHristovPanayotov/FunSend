@@ -1,0 +1,170 @@
+/* FunSend - the Identity UI pages.
+
+   Login, password reset and account management come from the
+   Microsoft.AspNetCore.Identity.UI package. Their markup is fixed and written
+   for Bootstrap, which this project does not use, so those pages rendered as
+   unstyled HTML inside an otherwise styled application.
+
+   Scaffolding every one of them into the project would mean carrying a dozen
+   pages that nothing here needs to change. This file gives the handful of
+   Bootstrap classes that markup uses a meaning in this project's own design
+   instead, which covers every page the package serves - including the ones
+   nobody has opened yet.
+
+   Only the classes Identity UI actually emits are defined. This is not a
+   Bootstrap subset for general use. */
+
+/* --- Layout helpers ----------------------------------------------------- */
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin: 0;
+}
+
+[class^="col-md-"],
+[class*=" col-md-"] {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.w-100 {
+    width: 100%;
+}
+
+.mb-3 {
+    margin-bottom: 16px;
+}
+
+.text-center {
+    text-align: center;
+}
+
+/* --- Forms -------------------------------------------------------------- */
+
+/* Identity UI writes the input before its label, the floating-label pattern.
+   Reversing the column puts the label back above the field, where every other
+   form in this project has it. */
+.form-floating {
+    display: flex;
+    flex-direction: column-reverse;
+    margin-bottom: 16px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+}
+
+.form-control:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.form-label,
+.form-floating > label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.checkbox label,
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+}
+
+.form-check-input {
+    width: auto;
+}
+
+/* --- Buttons ------------------------------------------------------------ */
+
+.btn {
+    display: inline-block;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: var(--radius);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: var(--accent-text);
+}
+
+.btn-secondary,
+.btn-outline-primary,
+.btn-link {
+    background: var(--surface-raised);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.btn-danger {
+    background: var(--error);
+    color: var(--accent-text);
+}
+
+.btn-lg {
+    padding: 12px 20px;
+}
+
+.btn:hover {
+    filter: brightness(1.08);
+    text-decoration: none;
+}
+
+/* --- Account management navigation -------------------------------------- */
+
+.nav-pills,
+.list-group {
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+}
+
+.nav-pills .nav-link,
+.list-group-item {
+    display: block;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.nav-pills .nav-link.active,
+.list-group-item.active {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* --- Odds and ends ------------------------------------------------------ */
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
+}
+
+.alert-danger {
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: rgba(255, 107, 107, 0.12);
+    border: 1px solid var(--error);
+    margin-bottom: 20px;
+}
