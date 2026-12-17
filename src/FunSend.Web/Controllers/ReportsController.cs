@@ -5,6 +5,7 @@ using FunSend.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace FunSend.Web.Controllers;
 
@@ -13,6 +14,7 @@ namespace FunSend.Web.Controllers;
 /// the administrator controller, where the role check already is.
 /// </summary>
 [Authorize]
+[EnableRateLimiting(RateLimitPolicies.Writes)]
 public class ReportsController : Controller
 {
     private readonly IReportService _reports;

@@ -10,6 +10,7 @@ using FunSend.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -89,6 +90,7 @@ public class VideosController : Controller
     /// <summary>Writes a comment, then returns to the video it belongs to.</summary>
     [HttpPost]
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.Writes)]
     public async Task<IActionResult> Comment(
         // The form lives inside the details view model, so its fields are
         // posted as NewComment.VideoId and NewComment.Text. Without the prefix
@@ -136,6 +138,7 @@ public class VideosController : Controller
     /// </summary>
     [HttpPost]
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.Writes)]
     public async Task<IActionResult> RemoveComment(
         int id,
         int videoId,
@@ -197,6 +200,7 @@ public class VideosController : Controller
 
     [HttpPost]
     [Authorize(Roles = $"{RoleNames.Creator},{RoleNames.Admin}")]
+    [EnableRateLimiting(RateLimitPolicies.Writes)]
     [RequestSizeLimit(105_906_176)]
     public async Task<IActionResult> Upload(
         VideoUploadViewModel model,
@@ -240,6 +244,7 @@ public class VideosController : Controller
 
     [HttpPost]
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.Writes)]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken = default)
     {
         var result = await _videos.DeleteAsync(
@@ -259,6 +264,7 @@ public class VideosController : Controller
 
     [HttpPost]
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.Writes)]
     public async Task<IActionResult> Like(int id, CancellationToken cancellationToken = default)
     {
         var result = await _videos.ToggleLikeAsync(id, _users.GetUserId(User)!, cancellationToken);
@@ -273,6 +279,7 @@ public class VideosController : Controller
 
     [HttpPost]
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.Writes)]
     public async Task<IActionResult> Save(int id, CancellationToken cancellationToken = default)
     {
         var result = await _social.ToggleSaveAsync(id, _users.GetUserId(User)!, cancellationToken);

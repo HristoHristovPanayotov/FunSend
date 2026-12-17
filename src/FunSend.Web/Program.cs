@@ -1,9 +1,12 @@
 using FunSend.Data;
 using FunSend.Data.Seeding;
 using FunSend.Services.Videos;
+using FunSend.Web;
 using FunSend.Web.Extensions;
 using FunSend.Web.Middleware;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -13,6 +16,27 @@ builder.Services.AddFunSendData(builder.Configuration);
 builder.Services.AddFunSendIdentity();
 builder.Services.AddFunSendServices(builder.Configuration, builder.Environment.ContentRootPath);
 
+// Writing is rate limited per signed-in user, or per address for a guest.
+// Nothing here is expensive on its own, but a comment box and a report form
+// are exactly what a script would hammer, and the limit costs an honest user
+// nothing: nobody writes thirty comments a minute by hand.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy(RateLimitPolicies.Writes, context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.User.Identity?.IsAuthenticated == true
+                ? context.User.Identity.Name ?? "signed-in"
+                : context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+});
+
 builder.Services.AddControllersWithViews(options =>
 {
     // Every POST is checked for an antiforgery token, so no action can forget it.
@@ -21,6 +45,11 @@ builder.Services.AddControllersWithViews(options =>
 
 // Identity brings its own Razor Pages for register, login and account management.
 builder.Services.AddRazorPages();
+
+// Readiness for whatever ends up hosting this: the database is the one
+// dependency whose absence the application cannot work around.
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<FunSendDbContext>("database");
 
 // The request body limit follows the configured upload limit, with a little
 // room for the rest of the multipart form.
@@ -65,11 +94,17 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.UseRateLimiter();
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.MapRazorPages();
+
+// Unauthenticated on purpose: a host checks this before anybody can sign in,
+// and it answers with nothing but the word.
+app.MapHealthChecks("/health");
 
 await ApplyMigrationsAndSeedAsync(app);
 

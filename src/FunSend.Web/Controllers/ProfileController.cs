@@ -9,6 +9,7 @@ using FunSend.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 
 namespace FunSend.Web.Controllers;
@@ -119,6 +120,7 @@ public class ProfileController : Controller
 
     [HttpPost]
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.Writes)]
     public async Task<IActionResult> Edit(
         ProfileEditViewModel model,
         CancellationToken cancellationToken = default)
@@ -184,6 +186,7 @@ public class ProfileController : Controller
 
     [HttpPost]
     [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.Writes)]
     public async Task<IActionResult> Follow(string id, CancellationToken cancellationToken = default)
     {
         var result = await _social.ToggleFollowAsync(
