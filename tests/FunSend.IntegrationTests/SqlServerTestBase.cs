@@ -88,8 +88,21 @@ public abstract class SqlServerTestBase
         return user;
     }
 
+    /// <summary>
+    /// A category with this name, reused when it is already there. The web
+    /// application seeds the standard categories when its host starts, which
+    /// happens part way through a run, so creating one blindly collides with
+    /// the unique index depending on the order tests ran in.
+    /// </summary>
     protected async Task<Category> AddCategoryAsync(string name = "Comedy")
     {
+        var existing = await Db.Categories.FirstOrDefaultAsync(c => c.Name == name);
+
+        if (existing is not null)
+        {
+            return existing;
+        }
+
         var category = new Category { Name = name };
 
         Db.Categories.Add(category);

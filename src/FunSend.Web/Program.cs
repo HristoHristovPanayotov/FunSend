@@ -94,3 +94,10 @@ static async Task ApplyMigrationsAndSeedAsync(WebApplication app)
         throw;
     }
 }
+
+/// <summary>
+/// Top-level statements compile into an internal Program class, which
+/// WebApplicationFactory cannot reach. Declaring it here makes the web
+/// application testable end to end without changing how it starts.
+/// </summary>
+public partial class Program;
