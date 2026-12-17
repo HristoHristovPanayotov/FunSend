@@ -18,6 +18,8 @@ coverage*.json
 ## Local configuration and secrets
 .env
 appsettings.Development.local.json
+# Lives on the hosting, holds the database password. See deploy/appsettings.Production.example.json
+appsettings.Production.json
 *.db
 *.mdf
 *.ldf
