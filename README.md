@@ -17,6 +17,12 @@ Bulgarian, as the diploma requires:
   into TikTok, YouTube Shorts and Instagram Reels, and what follows from it
 - [Глава 2. Проектиране](docs/03-proektirane.md) — technology choices, the
   layered architecture, design patterns, security and the UI design
+- [Глава 3. Реализация](docs/04-realizatsiya.md) — how the three layers are
+  built, the upload checks, and security in the pipeline
+- [Глава 4. Тестване](docs/05-testvane.md) — the two test suites, coverage,
+  the security checks, and what is not tested
+- [Ръководство](docs/06-rakovodstvo.md) — installing, running, every setting,
+  and troubleshooting
 - [Проект на базата данни](docs/database/README.md) — ER diagram and the
   design decisions, with [schema.sql](docs/database/schema.sql) beside it
 - [Отчет за Етап 2](docs/etap-2.md) — what is implemented, what remains, and
@@ -65,14 +71,17 @@ Stage 1 (concept, research, database, foundation) and part of stage 2
   length checks, likes, follows, saved videos, notifications and statistics
 - the pages: feed, personal feed, player, upload, search, profile, saved
   videos, notifications, administrator dashboard, and custom 403/404/500 pages
-- 166 unit tests, 90.8% line coverage of the business layer, plus 59
-  integration tests against a real SQL Server for the constraints and query
-  translation the in-memory provider cannot check
+- 190 unit tests, 90.7% line coverage of the business layer, plus 105
+  integration tests against a real SQL Server and over real HTTP, covering
+  the constraints, query translation, the pipeline, XSS and SQL injection
 - a GitHub Actions workflow that builds, runs both suites against a SQL Server
   service container, and fails if coverage drops under 65%
+- a Dockerfile and compose file that bring the application and its database up
+  together, a /health endpoint, security headers, rate limiting on writes, and
+  a light theme
 
-Everything the plan schedules up to 26.03.2027 is now built; what remains is
-publishing to a public URL and the full testing pass.
+Everything the plan schedules up to 26.03.2027 is built, and so is the testing
+pass. The one task left from the specification is publishing to a public URL.
 
 ## Running it
 
