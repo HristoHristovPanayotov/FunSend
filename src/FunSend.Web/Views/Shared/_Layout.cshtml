@@ -21,6 +21,8 @@
     <link rel="stylesheet" href="~/css/identity.css" asp-append-version="true" />
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to the content</a>
+
     <header class="site-header">
         <nav class="site-nav">
             <a class="brand" asp-controller="Home" asp-action="Index">FunSend</a>
@@ -80,7 +82,7 @@
         </nav>
     </header>
 
-    <main class="site-main">
+    <main class="site-main" id="main" tabindex="-1">
         @if (TempData["Success"] is string success)
         {
             <p class="alert alert-success" role="status">@success</p>

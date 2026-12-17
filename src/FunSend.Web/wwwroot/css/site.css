@@ -17,6 +17,24 @@
     --gutter: 16px;
 }
 
+/* The same names with light values, for a visitor whose system asks for it.
+   Only the palette changes: every rule below is written against the names,
+   so nothing else in this file needs to know. */
+@media (prefers-color-scheme: light) {
+    :root {
+        --bg: #f6f7f9;
+        --surface: #ffffff;
+        --surface-raised: #eceef2;
+        --border: #d4d8e0;
+        --text: #16181d;
+        --muted: #5b6373;
+        --accent: #d81e49;
+        --accent-text: #ffffff;
+        --success: #1b7f42;
+        --error: #c32f2f;
+    }
+}
+
 * {
     box-sizing: border-box;
 }
@@ -32,6 +50,39 @@ body {
 a {
     color: inherit;
     text-decoration: none;
+}
+
+/* Visible focus for anyone moving through the page with a keyboard. The
+   browser default disappears against these backgrounds. */
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* Jumps past the navigation, which is the same on every page. Off screen
+   until it is focused. */
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 100;
+    padding: 10px 16px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+.skip-link:focus {
+    left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 a:hover {

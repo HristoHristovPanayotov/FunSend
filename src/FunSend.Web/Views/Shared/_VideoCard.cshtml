@@ -2,8 +2,11 @@
 @model VideoListItem
 
 <li class="video-card">
-    <a asp-controller="Videos" asp-action="Details" asp-route-id="@Model.Id">
-        <video class="thumb" preload="metadata" muted playsinline
+    @* The still is decoration: the link beside it carries the title, so a
+       screen reader should not announce a second, nameless media element. *@
+    <a asp-controller="Videos" asp-action="Details" asp-route-id="@Model.Id"
+       tabindex="-1" aria-hidden="true">
+        <video class="thumb" preload="metadata" muted playsinline aria-hidden="true"
                src="@Url.Action("Stream", "Videos", new { id = Model.Id })#t=0.1"></video>
     </a>
     <div class="video-card-body">
