@@ -1,0 +1,37 @@
+# Dependency updates.
+#
+# A diploma project runs for months and is defended at the end. A package
+# with a known vulnerability found in January should not still be in the
+# solution in April because nobody looked.
+
+version: 2
+
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      # The ASP.NET and EF packages move together; separate pull requests for
+      # each would only be merged together anyway.
+      aspnet-and-ef:
+        patterns:
+          - "Microsoft.AspNetCore.*"
+          - "Microsoft.EntityFrameworkCore.*"
+          - "Microsoft.Extensions.*"
+      testing:
+        patterns:
+          - "NUnit*"
+          - "Microsoft.NET.Test.Sdk"
+          - "coverlet.*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "chore(ci)"
