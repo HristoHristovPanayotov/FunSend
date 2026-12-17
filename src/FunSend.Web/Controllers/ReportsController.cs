@@ -82,7 +82,7 @@ public class ReportsController : Controller
     /// Back to the video the report was filed from. A comment report carries
     /// the video it sits under, so both kinds land in the same place.
     /// </summary>
-    private IActionResult Back(ReportFormViewModel model)
+    private RedirectToActionResult Back(ReportFormViewModel model)
     {
         var videoId = model.ReturnVideoId > 0 ? model.ReturnVideoId : model.VideoId;
 

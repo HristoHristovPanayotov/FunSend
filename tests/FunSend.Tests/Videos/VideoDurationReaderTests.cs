@@ -234,10 +234,13 @@ public class VideoDurationReaderTests
     {
         var rubbish = Encoding.UTF8.GetBytes("this is not a video at all, not even close");
 
-        Assert.Multiple(async () =>
+        var asMp4 = await ReadAsync(rubbish, ".mp4");
+        var asWebm = await ReadAsync(rubbish, ".webm");
+
+        Assert.Multiple(() =>
         {
-            Assert.That(await ReadAsync(rubbish, ".mp4"), Is.Null);
-            Assert.That(await ReadAsync(rubbish, ".webm"), Is.Null);
+            Assert.That(asMp4, Is.Null);
+            Assert.That(asWebm, Is.Null);
         });
     }
 
@@ -252,7 +255,9 @@ public class VideoDurationReaderTests
 
     [Test]
     public async Task An_empty_file_returns_null()
-        => Assert.That(await ReadAsync([], ".mp4"), Is.Null);
+    {
+        Assert.That(await ReadAsync([], ".mp4"), Is.Null);
+    }
 
     [Test]
     public async Task The_stream_is_left_where_it_started()

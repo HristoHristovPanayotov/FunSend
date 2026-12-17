@@ -15,6 +15,17 @@
       neither opens a SQL Server connection.
     -->
     <InvariantGlobalization>false</InvariantGlobalization>
+
+    <!--
+      The .NET analyzers, at a level that catches real mistakes without
+      turning style into a build failure. Warnings stay warnings so that a
+      genuine problem is visible rather than drowned.
+    -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
 
 </Project>

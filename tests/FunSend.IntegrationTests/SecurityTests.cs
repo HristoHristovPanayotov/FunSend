@@ -158,7 +158,7 @@ public class SecurityTests : SqlServerTestBase
     }
 
     [Test]
-    public async Task Nothing_in_the_project_writes_unencoded_user_text()
+    public void Nothing_in_the_project_writes_unencoded_user_text()
     {
         // Html.Raw is how an encoded framework gets bypassed, so the project
         // should simply not use it. This is cheap to check and the reason the

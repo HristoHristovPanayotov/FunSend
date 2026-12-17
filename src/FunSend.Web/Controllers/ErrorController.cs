@@ -33,7 +33,7 @@ public class ErrorController : Controller
         };
     }
 
-    private IActionResult ServerError()
+    private ViewResult ServerError()
     {
         var exception = HttpContext.Features
             .Get<IExceptionHandlerPathFeature>();
