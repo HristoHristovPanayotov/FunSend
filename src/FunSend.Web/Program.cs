@@ -7,6 +7,7 @@ using FunSend.Web.Middleware;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Net.Http.Headers;
 using Microsoft.EntityFrameworkCore;
@@ -91,6 +92,28 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 var app = builder.Build();
+
+// Behind a reverse proxy, the scheme and the caller's address arrive in
+// headers. Without this the application sees plain http from the proxy and
+// the HTTPS redirect loops, while every log line records the proxy's address.
+//
+// Off unless the operator says there is a proxy, because trusting these
+// headers when there is none lets any caller claim any address and any
+// scheme. The known networks are cleared because a container does not know
+// what its proxy's address will be, which is the usual trade and is only
+// sound when nothing untrusted can reach the application directly.
+if (builder.Configuration.GetValue("ForwardedHeaders:Enabled", false))
+{
+    var forwarding = new ForwardedHeadersOptions
+    {
+        ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+    };
+
+    forwarding.KnownNetworks.Clear();
+    forwarding.KnownProxies.Clear();
+
+    app.UseForwardedHeaders(forwarding);
+}
 
 if (app.Environment.IsDevelopment())
 {

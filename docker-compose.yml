@@ -1,0 +1,63 @@
+# FunSend with its database, for running the whole thing with one command.
+#
+#   docker compose up --build
+#
+# The application comes up on http://localhost:8080. It applies the migrations
+# and seeds the roles, the categories and the demo accounts on start-up, so an
+# empty database is all it needs.
+
+services:
+  database:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD in .env}
+      MSSQL_PID: Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - database:/var/opt/mssql
+    healthcheck:
+      # The port opens well before the server will answer a query, so the
+      # check asks it a question rather than knocking on the port.
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  web:
+    build: .
+    depends_on:
+      database:
+        # Not just "started": the application migrates on start-up and would
+        # fail against a server that is still coming up.
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: >-
+        Server=database,1433;Database=FunSend;User ID=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False
+      # There is no proxy in front of this compose file; set it to true when
+      # one is added, so the application reads X-Forwarded-Proto.
+      ForwardedHeaders__Enabled: "false"
+      Seed__CreateDemoAccounts: "true"
+      Seed__DemoPassword: ${FUNSEND_DEMO_PASSWORD:?set FUNSEND_DEMO_PASSWORD in .env}
+    ports:
+      - "8080:8080"
+    volumes:
+      # Uploaded videos and avatars outlive the container.
+      - videos:/app/App_Data/videos
+      - avatars:/app/wwwroot/uploads/avatars
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && echo -e 'GET /health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q Healthy <&3"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  database:
+  videos:
+  avatars:

@@ -1,0 +1,17 @@
+# Everything the build does not need. Without this the whole working tree,
+# including bin, obj and the .git history, is sent to the daemon as context.
+
+**/bin/
+**/obj/
+**/.vs/
+.git/
+.github/
+.idea/
+.vscode/
+docs/
+tests/
+TestResults/
+**/App_Data/
+**/wwwroot/uploads/
+*.user
+*.md
