@@ -1,6 +1,7 @@
 using FunSend.Data;
 using FunSend.Data.Enums;
 using FunSend.Services.Common;
+using FunSend.Services.Videos;
 using Microsoft.EntityFrameworkCore;
 
 namespace FunSend.Services.Statistics;
@@ -37,14 +38,18 @@ public class StatisticsService : IStatisticsService
         };
     }
 
-    public async Task<IReadOnlyList<VideoViewCount>> GetMostWatchedAsync(
-        int count = 10,
+    public async Task<PagedResult<VideoViewCount>> GetMostWatchedAsync(
+        PageRequest page,
         CancellationToken cancellationToken = default)
-        => await _db.Videos
+    {
+        var total = await _db.Videos.CountAsync(cancellationToken);
+
+        var items = await _db.Videos
             .AsNoTracking()
             .OrderByDescending(v => v.Views.Count)
             .ThenByDescending(v => v.Id)
-            .Take(Math.Clamp(count, 1, 50))
+            .Skip(page.Skip)
+            .Take(page.Take)
             .Select(v => new VideoViewCount(
                 v.Id,
                 v.Title,
@@ -52,15 +57,22 @@ public class StatisticsService : IStatisticsService
                 v.Views.Count))
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<CreatorActivity>> GetMostActiveCreatorsAsync(
-        int count = 10,
+        return new PagedResult<VideoViewCount>(items, total, Math.Max(page.Page, 1), page.Take);
+    }
+
+    public async Task<PagedResult<CreatorActivity>> GetMostActiveCreatorsAsync(
+        PageRequest page,
         CancellationToken cancellationToken = default)
-        => await _db.Users
+    {
+        var authors = _db.Users.Where(u => u.Videos.Count > 0);
+        var total = await authors.CountAsync(cancellationToken);
+
+        var items = await authors
             .AsNoTracking()
-            .Where(u => u.Videos.Count > 0)
             .OrderByDescending(u => u.Videos.Count)
             .ThenBy(u => u.DisplayName)
-            .Take(Math.Clamp(count, 1, 50))
+            .Skip(page.Skip)
+            .Take(page.Take)
             // Views and likes are counted off their own tables, not as
             // Sum(v => v.Views.Count): SQL Server refuses an aggregate over a
             // subquery, and the in-memory provider used in the tests does not.
@@ -71,6 +83,9 @@ public class StatisticsService : IStatisticsService
                 _db.VideoViews.Count(v => v.Video!.UserId == u.Id),
                 _db.Likes.Count(l => l.Video!.UserId == u.Id)))
             .ToListAsync(cancellationToken);
+
+        return new PagedResult<CreatorActivity>(items, total, Math.Max(page.Page, 1), page.Take);
+    }
 
     public async Task<IReadOnlyList<DailyViewCount>> GetViewsPerDayAsync(
         int days = 14,

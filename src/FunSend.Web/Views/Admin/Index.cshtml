@@ -78,7 +78,7 @@ else
 
 <h2>Most watched</h2>
 
-@if (Model.MostWatched.Count == 0)
+@if (Model.MostWatched.Items.Count == 0)
 {
     <p class="muted">No videos yet.</p>
 }
@@ -94,7 +94,7 @@ else
                 </tr>
             </thead>
             <tbody>
-                @foreach (var video in Model.MostWatched)
+                @foreach (var video in Model.MostWatched.Items)
                 {
                     <tr>
                         <td>
@@ -111,9 +111,31 @@ else
     </div>
 }
 
+    @if (Model.MostWatched.TotalPages > 1)
+    {
+        <nav class="pager" aria-label="Most watched pages">
+            @if (Model.MostWatched.HasPrevious)
+            {
+                <a class="button secondary small" asp-action="Index"
+                   asp-route-watchedPage="@(Model.MostWatched.Page - 1)"
+                   asp-route-creatorsPage="@Model.MostActiveCreators.Page">Previous</a>
+            }
+
+            <span class="muted">Page @Model.MostWatched.Page of @Model.MostWatched.TotalPages</span>
+
+            @if (Model.MostWatched.HasNext)
+            {
+                <a class="button secondary small" asp-action="Index"
+                   asp-route-watchedPage="@(Model.MostWatched.Page + 1)"
+                   asp-route-creatorsPage="@Model.MostActiveCreators.Page">Next</a>
+            }
+        </nav>
+    }
+}
+
 <h2>Most active authors</h2>
 
-@if (Model.MostActiveCreators.Count == 0)
+@if (Model.MostActiveCreators.Items.Count == 0)
 {
     <p class="muted">Nobody has uploaded anything yet.</p>
 }
@@ -130,7 +152,7 @@ else
                 </tr>
             </thead>
             <tbody>
-                @foreach (var creator in Model.MostActiveCreators)
+                @foreach (var creator in Model.MostActiveCreators.Items)
                 {
                     <tr>
                         <td>
@@ -146,6 +168,30 @@ else
             </tbody>
         </table>
     </div>
+}
+
+    @if (Model.MostActiveCreators.TotalPages > 1)
+    {
+        <nav class="pager" aria-label="Author pages">
+            @if (Model.MostActiveCreators.HasPrevious)
+            {
+                <a class="button secondary small" asp-action="Index"
+                   asp-route-watchedPage="@Model.MostWatched.Page"
+                   asp-route-creatorsPage="@(Model.MostActiveCreators.Page - 1)">Previous</a>
+            }
+
+            <span class="muted">
+                Page @Model.MostActiveCreators.Page of @Model.MostActiveCreators.TotalPages
+            </span>
+
+            @if (Model.MostActiveCreators.HasNext)
+            {
+                <a class="button secondary small" asp-action="Index"
+                   asp-route-watchedPage="@Model.MostWatched.Page"
+                   asp-route-creatorsPage="@(Model.MostActiveCreators.Page + 1)">Next</a>
+            }
+        </nav>
+    }
 }
 
 <p>

@@ -1,4 +1,5 @@
 using FunSend.Services.Common;
+using FunSend.Services.Videos;
 
 namespace FunSend.Services.Statistics;
 
@@ -34,12 +35,17 @@ public interface IStatisticsService
 {
     Task<PlatformStatistics> GetPlatformStatisticsAsync(CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<VideoViewCount>> GetMostWatchedAsync(
-        int count = 10,
+    /// <summary>
+    /// The most watched videos, paged. The dashboard shows the first page and
+    /// a moderator can walk the rest, which a fixed top ten did not allow.
+    /// </summary>
+    Task<PagedResult<VideoViewCount>> GetMostWatchedAsync(
+        PageRequest page,
         CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<CreatorActivity>> GetMostActiveCreatorsAsync(
-        int count = 10,
+    /// <summary>The authors with the most videos, paged.</summary>
+    Task<PagedResult<CreatorActivity>> GetMostActiveCreatorsAsync(
+        PageRequest page,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<DailyViewCount>> GetViewsPerDayAsync(

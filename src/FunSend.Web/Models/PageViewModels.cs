@@ -44,9 +44,11 @@ public class AdminDashboardViewModel
 {
     public required PlatformStatistics Statistics { get; init; }
 
-    public IReadOnlyList<VideoViewCount> MostWatched { get; init; } = [];
+    public PagedResult<VideoViewCount> MostWatched { get; init; } =
+        PagedResult<VideoViewCount>.Empty(new PageRequest());
 
-    public IReadOnlyList<CreatorActivity> MostActiveCreators { get; init; } = [];
+    public PagedResult<CreatorActivity> MostActiveCreators { get; init; } =
+        PagedResult<CreatorActivity>.Empty(new PageRequest());
 
     public IReadOnlyList<DailyViewCount> ViewsPerDay { get; init; } = [];
 

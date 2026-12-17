@@ -200,12 +200,12 @@ public class ServiceQueryTests : SqlServerTestBase
         await AddViewAsync(first.Id, viewer.Id);
         await AddViewAsync(second.Id, viewer.Id);
 
-        var creators = await _statistics.GetMostActiveCreatorsAsync();
-        var busy = creators.Single(c => c.UserId == author.Id);
+        var creators = await _statistics.GetMostActiveCreatorsAsync(new PageRequest());
+        var busy = creators.Items.Single(c => c.UserId == author.Id);
 
         Assert.Multiple(() =>
         {
-            Assert.That(creators, Has.Count.EqualTo(2));
+            Assert.That(creators.Items, Has.Count.EqualTo(2));
             Assert.That(busy.Videos, Is.EqualTo(2));
             Assert.That(busy.Views, Is.EqualTo(2));
             Assert.That(busy.Likes, Is.EqualTo(1));
@@ -248,13 +248,13 @@ public class ServiceQueryTests : SqlServerTestBase
         await AddViewAsync(popular.Id, viewer.Id);
         await AddViewAsync(quiet.Id, viewer.Id);
 
-        var mostWatched = await _statistics.GetMostWatchedAsync();
+        var mostWatched = await _statistics.GetMostWatchedAsync(new PageRequest());
 
         Assert.Multiple(() =>
         {
-            Assert.That(mostWatched[0].Title, Is.EqualTo("Popular"));
-            Assert.That(mostWatched[0].Views, Is.EqualTo(2));
-            Assert.That(mostWatched[0].AuthorDisplayName, Is.EqualTo("Author"));
+            Assert.That(mostWatched.Items[0].Title, Is.EqualTo("Popular"));
+            Assert.That(mostWatched.Items[0].Views, Is.EqualTo(2));
+            Assert.That(mostWatched.Items[0].AuthorDisplayName, Is.EqualTo("Author"));
         });
     }
 

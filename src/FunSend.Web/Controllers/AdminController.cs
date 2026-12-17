@@ -23,6 +23,9 @@ public class AdminController : Controller
     /// <summary>Reports shown on one page of the queue.</summary>
     public const int ReportsPerPage = 20;
 
+    /// <summary>Rows shown in one page of a statistics table.</summary>
+    public const int StatisticsPerPage = 10;
+
     private readonly IStatisticsService _statistics;
     private readonly IVideoService _videos;
     private readonly IReportService _reports;
@@ -40,12 +43,23 @@ public class AdminController : Controller
         _users = users;
     }
 
-    public async Task<IActionResult> Index(CancellationToken cancellationToken = default)
+    /// <summary>
+    /// The dashboard. The two tables page independently, so each carries its
+    /// own page number in the address.
+    /// </summary>
+    public async Task<IActionResult> Index(
+        int watchedPage = 1,
+        int creatorsPage = 1,
+        CancellationToken cancellationToken = default)
         => View(new AdminDashboardViewModel
         {
             Statistics = await _statistics.GetPlatformStatisticsAsync(cancellationToken),
-            MostWatched = await _statistics.GetMostWatchedAsync(10, cancellationToken),
-            MostActiveCreators = await _statistics.GetMostActiveCreatorsAsync(10, cancellationToken),
+            MostWatched = await _statistics.GetMostWatchedAsync(
+                new PageRequest(watchedPage, StatisticsPerPage),
+                cancellationToken),
+            MostActiveCreators = await _statistics.GetMostActiveCreatorsAsync(
+                new PageRequest(creatorsPage, StatisticsPerPage),
+                cancellationToken),
             ViewsPerDay = await _statistics.GetViewsPerDayAsync(14, cancellationToken)
         });
 

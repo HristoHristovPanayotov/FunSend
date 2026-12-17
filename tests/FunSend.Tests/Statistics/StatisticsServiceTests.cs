@@ -2,6 +2,7 @@ using FunSend.Data.Entities;
 using FunSend.Data.Enums;
 using FunSend.Services.Common;
 using FunSend.Services.Statistics;
+using FunSend.Services.Videos;
 
 namespace FunSend.Tests.Statistics;
 
@@ -91,12 +92,12 @@ public class StatisticsServiceTests : DatabaseTestBase
         Db.VideoViews.Add(new VideoView { VideoId = quiet.Id });
         Db.SaveChanges();
 
-        var mostWatched = await _service.GetMostWatchedAsync();
+        var mostWatched = await _service.GetMostWatchedAsync(new PageRequest());
 
         Assert.Multiple(() =>
         {
-            Assert.That(mostWatched[0].Title, Is.EqualTo("Popular"));
-            Assert.That(mostWatched[0].Views, Is.EqualTo(3));
+            Assert.That(mostWatched.Items[0].Title, Is.EqualTo("Popular"));
+            Assert.That(mostWatched.Items[0].Views, Is.EqualTo(3));
         });
     }
 
@@ -108,13 +109,60 @@ public class StatisticsServiceTests : DatabaseTestBase
         AddUser("lurker", "A Lurker");
         AddVideo(author.Id, category.Id);
 
-        var creators = await _service.GetMostActiveCreatorsAsync();
+        var creators = await _service.GetMostActiveCreatorsAsync(new PageRequest());
 
         Assert.Multiple(() =>
         {
-            Assert.That(creators, Has.Count.EqualTo(1));
-            Assert.That(creators[0].DisplayName, Is.EqualTo("The Author"));
-            Assert.That(creators[0].Videos, Is.EqualTo(1));
+            Assert.That(creators.Items, Has.Count.EqualTo(1));
+            Assert.That(creators.Items[0].DisplayName, Is.EqualTo("The Author"));
+            Assert.That(creators.Items[0].Videos, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public async Task The_most_watched_table_pages()
+    {
+        var category = AddCategory();
+        var author = AddUser("author");
+
+        for (var i = 0; i < 5; i++)
+        {
+            AddVideo(author.Id, category.Id, title: $"Video {i}");
+        }
+
+        var first = await _service.GetMostWatchedAsync(new PageRequest(1, 2));
+        var last = await _service.GetMostWatchedAsync(new PageRequest(3, 2));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(first.TotalCount, Is.EqualTo(5));
+            Assert.That(first.TotalPages, Is.EqualTo(3));
+            Assert.That(first.Items, Has.Count.EqualTo(2));
+            Assert.That(first.HasNext, Is.True);
+            Assert.That(last.Items, Has.Count.EqualTo(1));
+            Assert.That(last.HasNext, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task The_authors_table_pages_and_counts_only_authors_with_videos()
+    {
+        var category = AddCategory();
+        AddUser("lurker", "A Lurker");
+
+        for (var i = 0; i < 3; i++)
+        {
+            var author = AddUser($"author{i}", $"Author {i}");
+            AddVideo(author.Id, category.Id);
+        }
+
+        var page = await _service.GetMostActiveCreatorsAsync(new PageRequest(1, 2));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(page.TotalCount, Is.EqualTo(3), "the lurker is not counted");
+            Assert.That(page.Items, Has.Count.EqualTo(2));
+            Assert.That(page.TotalPages, Is.EqualTo(2));
         });
     }
 
