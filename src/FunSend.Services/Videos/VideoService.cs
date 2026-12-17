@@ -96,9 +96,15 @@ public class VideoService : IVideoService
         if (!string.IsNullOrWhiteSpace(term))
         {
             var needle = term.Trim();
+
+            // The author's name is searched alongside the title and the
+            // description: looking for a person by name is the other half of
+            // what people type into a search box, and tags already cover
+            // subjects.
             query = query.Where(v =>
                 EF.Functions.Like(v.Title, $"%{needle}%")
-                || (v.Description != null && EF.Functions.Like(v.Description, $"%{needle}%")));
+                || (v.Description != null && EF.Functions.Like(v.Description, $"%{needle}%"))
+                || EF.Functions.Like(v.User!.DisplayName, $"%{needle}%"));
         }
 
         if (categoryId is > 0)

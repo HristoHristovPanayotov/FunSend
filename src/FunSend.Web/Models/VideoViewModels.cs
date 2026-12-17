@@ -107,7 +107,7 @@ public class CommentFormViewModel
 /// <summary>The search form together with its results.</summary>
 public class SearchViewModel
 {
-    [Display(Name = "Words in the title")]
+    [Display(Name = "Words in the title, the description or the author")]
     [StringLength(100)]
     public string? Term { get; set; }
 

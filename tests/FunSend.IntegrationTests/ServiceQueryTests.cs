@@ -129,6 +129,26 @@ public class ServiceQueryTests : SqlServerTestBase
     }
 
     [Test]
+    public async Task Searching_finds_a_video_by_its_authors_name()
+    {
+        var wanted = await AddUserAsync("Mariya Petrova");
+        var other = await AddUserAsync("Someone Else");
+        var category = await AddCategoryAsync();
+
+        await AddVideoAsync(wanted.Id, category.Id, title: "A clip with no name in it");
+        await AddVideoAsync(other.Id, category.Id, title: "Another clip");
+
+        var result = await _videos.SearchAsync(
+            "petrova", null, null, wanted.Id, new PageRequest());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.TotalCount, Is.EqualTo(1));
+            Assert.That(result.Items[0].AuthorDisplayName, Is.EqualTo("Mariya Petrova"));
+        });
+    }
+
+    [Test]
     public async Task Search_stays_inside_what_the_viewer_may_see()
     {
         var author = await AddUserAsync("Author");
