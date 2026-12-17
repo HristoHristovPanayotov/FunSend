@@ -7,6 +7,8 @@ using FunSend.Web.Middleware;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.Net.Http.Headers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -41,6 +43,27 @@ builder.Services.AddControllersWithViews(options =>
 {
     // Every POST is checked for an antiforgery token, so no action can forget it.
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+});
+
+// Compression for the static assets only, deliberately not for HTML.
+//
+// Compressing a page that carries both an antiforgery token and text the
+// visitor supplied is the shape BREACH attacks: the size of the response
+// leaks something about the secret inside it. A stylesheet has no secret in
+// it, and it is where nearly all the bytes are anyway.
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+    options.MimeTypes =
+    [
+        "text/css",
+        "text/javascript",
+        "application/javascript",
+        "image/svg+xml",
+        "application/json"
+    ];
 });
 
 // Identity brings its own Razor Pages for register, login and account management.
@@ -87,7 +110,20 @@ app.UseSecurityHeaders();
 app.UseStatusCodePagesWithReExecute("/error/{0}");
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+app.UseResponseCompression();
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        // The stylesheets and scripts are requested with ?v=<hash> by
+        // asp-append-version, so a changed file is a different address and a
+        // long cache cannot serve a stale one. Avatars are addressed by a
+        // GUID that changes when the picture does, so the same holds.
+        context.Context.Response.Headers[HeaderNames.CacheControl] =
+            "public,max-age=604800";
+    }
+});
 
 app.UseRouting();
 

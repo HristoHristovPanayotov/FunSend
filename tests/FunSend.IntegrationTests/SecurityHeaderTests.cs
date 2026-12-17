@@ -111,6 +111,39 @@ public class SecurityHeaderTests
     }
 
     [Test]
+    public async Task A_stylesheet_is_cached_for_a_week()
+    {
+        var response = await _client.GetAsync("/css/site.css");
+
+        Assert.That(
+            response.Headers.CacheControl?.ToString(),
+            Does.Contain("max-age=604800"),
+            "the address carries a version, so a long cache is safe");
+    }
+
+    [Test]
+    public async Task A_stylesheet_is_compressed_but_a_page_is_not()
+    {
+        var css = new HttpRequestMessage(HttpMethod.Get, "/css/site.css");
+        css.Headers.AcceptEncoding.ParseAdd("br, gzip");
+
+        var page = new HttpRequestMessage(HttpMethod.Get, "/");
+        page.Headers.AcceptEncoding.ParseAdd("br, gzip");
+
+        var cssResponse = await _client.SendAsync(css);
+        var pageResponse = await _client.SendAsync(page);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cssResponse.Content.Headers.ContentEncoding, Is.Not.Empty);
+            Assert.That(
+                pageResponse.Content.Headers.ContentEncoding,
+                Is.Empty,
+                "a page carries an antiforgery token, which is the shape BREACH attacks");
+        });
+    }
+
+    [Test]
     public async Task The_error_pages_carry_the_headers_too()
     {
         var policy = await HeaderAsync("Content-Security-Policy", "/no/such/page");
