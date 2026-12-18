@@ -23,6 +23,8 @@ Bulgarian, as the diploma requires:
   the security checks, and what is not tested
 - [Ръководство](docs/06-rakovodstvo.md) — installing, running, every setting,
   and troubleshooting
+- [Публикуване](docs/07-publikuvane.md) — choosing the host, the deployment
+  steps, and troubleshooting a published site
 - [Проект на базата данни](docs/database/README.md) — ER diagram and the
   design decisions, with [schema.sql](docs/database/schema.sql) beside it
 - [Отчет за Етап 2](docs/etap-2.md) — what is implemented, what remains, and
