@@ -71,7 +71,7 @@ Stage 1 (concept, research, database, foundation) and part of stage 2
   length checks, likes, follows, saved videos, notifications and statistics
 - the pages: feed, personal feed, player, upload, search, profile, saved
   videos, notifications, administrator dashboard, and custom 403/404/500 pages
-- 190 unit tests, 90.7% line coverage of the business layer, plus 109
+- 191 unit tests, 90.7% line coverage of the business layer, plus 109
   integration tests against a real SQL Server and over real HTTP, covering
   the constraints, query translation, the pipeline, XSS and SQL injection
 - a GitHub Actions workflow that builds, runs both suites against a SQL Server
