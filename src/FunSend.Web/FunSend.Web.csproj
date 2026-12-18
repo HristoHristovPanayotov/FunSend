@@ -20,4 +20,27 @@
     <ProjectReference Include="..\FunSend.Services\FunSend.Services.csproj" />
   </ItemGroup>
 
+  <!--
+    Writes build.txt into the published output, so a deployment can be told
+    apart from the one before it without signing in or restarting anything.
+
+    /version answers the same question from inside the application, but only
+    once the new assembly is the one running. This is a plain static file,
+    read from disk on every request, so it appears the moment a publish lands
+    even if the process is still holding the previous build. Between the two,
+    "did the files arrive?" and "is the new code running?" stop being the same
+    question, which is what made a failed deployment hard to tell from a
+    stale one.
+
+    Written only into $(PublishDir), never into the project, so the working
+    tree stays clean.
+  -->
+  <Target Name="WriteBuildMarker" AfterTargets="Publish">
+    <WriteLinesToFile
+      File="$(PublishDir)wwwroot/build.txt"
+      Lines="published $([System.DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss')) UTC"
+      Overwrite="true"
+      WriteOnlyWhenDifferent="false" />
+  </Target>
+
 </Project>
