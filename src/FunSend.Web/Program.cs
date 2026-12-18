@@ -5,6 +5,8 @@ using FunSend.Services.Videos;
 using FunSend.Web;
 using FunSend.Web.Extensions;
 using FunSend.Web.Middleware;
+using System.Globalization;
+using System.Reflection;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -201,6 +203,35 @@ app.MapRazorPages();
 // Unauthenticated on purpose: a host checks this before anybody can sign in,
 // and it answers with nothing but the word.
 app.MapHealthChecks("/health");
+
+// Which build is actually serving.
+//
+// Deploying is two steps on this project's host: a commit is staged first and
+// goes live only on a second action, so "did my change land?" comes up at
+// every deployment. Answering it by looking for a symptom only works when the
+// change happens to have a visible one, and a fix usually does not: the whole
+// point of it is that nothing shows. The build time of the running assembly
+// settles it in one request.
+//
+// Unauthenticated, like /health, and it gives away nothing: the repository is
+// public and the version is in it.
+app.MapGet("/version", () =>
+{
+    var assembly = typeof(Program).Assembly;
+
+    var version = assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+        ?? assembly.GetName().Version?.ToString()
+        ?? "unknown";
+
+    // Location is empty for a single-file publish, which this is not, but an
+    // endpoint for diagnosing deployments should not be the thing that throws.
+    var built = !string.IsNullOrEmpty(assembly.Location) && File.Exists(assembly.Location)
+        ? File.GetLastWriteTimeUtc(assembly.Location).ToString("u", CultureInfo.InvariantCulture)
+        : "unknown";
+
+    return Results.Text($"version {version}\nbuilt   {built}\n");
+});
 
 await ApplyMigrationsAndSeedAsync(app);
 

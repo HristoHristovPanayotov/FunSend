@@ -52,6 +52,24 @@ public class RateLimitAndHealthTests : SqlServerTestBase
     }
 
     [Test]
+    public async Task The_version_endpoint_answers_without_signing_in()
+    {
+        // This exists to tell one deployment from another, so it is worth
+        // knowing it survives: an endpoint that only ever gets called when
+        // something is already wrong is one nobody notices has broken.
+        var response = await _factory.CreateWebClient().GetAsync("/version");
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(body, Does.Contain("version "));
+            Assert.That(body, Does.Contain("built "));
+            Assert.That(body, Does.Not.Contain("unknown"), "Neither value could be read.");
+        });
+    }
+
+    [Test]
     public async Task The_health_endpoint_reports_on_the_database()
     {
         // It answers Healthy only because the DbContext check could reach the
