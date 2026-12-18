@@ -274,6 +274,20 @@ button[type="submit"]:not(.link-button) {
     font-size: 0.875rem;
 }
 
+/*
+    The validation summary tag helper always emits its list, and on a page
+    with nothing wrong it emits an empty <li style="display:none"> inside it.
+    That inline style is blocked by the Content-Security-Policy, which allows
+    no inline style, so the empty item was being drawn: a stray bullet above
+    every form before anyone had typed anything.
+
+    Hiding it from the stylesheet fixes it where it belongs. The container is
+    marked valid or has errors, so this hides only the empty case.
+*/
+.validation-summary-valid {
+    display: none;
+}
+
 .alert {
     padding: 12px 14px;
     border-radius: var(--radius);

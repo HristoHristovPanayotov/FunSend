@@ -1,0 +1,24 @@
+@*
+    Overrides the one shipped inside Microsoft.AspNetCore.Identity.UI.
+
+    That one loads jquery.validate and jquery.validate.unobtrusive but not
+    jQuery itself: the layout it was written against loads jQuery for every
+    page. This project's layout does not, because only the forms need it, and
+    Views/Shared/_ValidationScriptsPartial.cshtml loads all three together.
+
+    It has to sit here, directly under Pages, and not in a Shared folder:
+    resolving a partial walks up from the page's own directory before it
+    looks in Shared, and the package keeps its copy at this exact path. A
+    Shared one is found too late and never wins. Without this file the
+    Identity pages got the package's version and jQuery was never loaded. Both validation scripts then
+    failed with "jQuery is not defined", and because the server validates
+    every form again, the pages went on working and nothing said the
+    client-side validation had stopped running. Its inline fallback scripts
+    did not save it either: they are inline, and the Content-Security-Policy
+    allows no inline script.
+
+    Rendering the project's own partial rather than repeating its three script
+    tags keeps the subresource integrity hashes in one place. Two copies of a
+    hash is one copy that will be wrong after the next version bump.
+*@
+<partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />
